@@ -1,3 +1,214 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply text-gray-800 antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+}
+
+@layer components {
+  /* Mobile Navigation */
+  .mobile-menu-btn {
+    @apply flex flex-col justify-center items-center w-10 h-10 gap-1.5 cursor-pointer md:hidden;
+  }
+  
+  .mobile-menu-btn span {
+    @apply block w-6 h-0.5 bg-white transition-all duration-300;
+  }
+  
+  .mobile-menu-btn.active span:first-child {
+    @apply rotate-45 translate-y-2;
+  }
+  
+  .mobile-menu-btn.active span:nth-child(2) {
+    @apply opacity-0;
+  }
+  
+  .mobile-menu-btn.active span:last-child {
+    @apply -rotate-45 -translate-y-2;
+  }
+  
+  .mobile-menu-overlay {
+    @apply fixed inset-0 bg-black/50 z-40 md:hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  
+  .mobile-menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .mobile-menu {
+    @apply fixed top-14 left-0 right-0 bg-blue-600 z-50 md:hidden;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease-in-out;
+  }
+  
+  .mobile-menu.active {
+    transform: translateY(0);
+  }
+  
+  /* Touch-friendly buttons */
+  .btn-touch {
+    @apply min-h-[44px] min-w-[44px] px-4 py-2 flex items-center justify-center;
+  }
+  
+  /* Responsive Card */
+  .card-responsive {
+    @apply rounded-lg shadow-md p-3 sm:p-4 md:p-6;
+    background: linear-gradient(to right, #ffffff, #f7f7f7);
+  }
+  
+  /* Service Table - Desktop Grid Header */
+  .service-header {
+    @apply hidden md:grid md:grid-cols-8 gap-2 p-2 bg-gray-100 rounded-t-lg font-semibold text-xs lg:text-sm;
+  }
+  
+  /* Service Table - Row for Desktop */
+  .service-row-desktop {
+    @apply hidden md:grid md:grid-cols-8 gap-2 p-2 border-b border-gray-200 text-xs lg:text-sm;
+  }
+  
+  /* Service Card - Mobile */
+  .service-card-mobile {
+    @apply md:hidden p-3 mb-2 rounded-lg bg-white border border-gray-200 shadow-sm;
+  }
+  
+  .service-card-mobile .station-name {
+    @apply font-semibold text-base text-gray-900 mb-2;
+  }
+  
+  .service-card-mobile .detail-row {
+    @apply flex justify-between py-1 text-sm;
+  }
+  
+  .service-card-mobile .detail-label {
+    @apply text-gray-500;
+  }
+  
+  .service-card-mobile .detail-value {
+    @apply font-medium text-gray-800;
+  }
+  
+  /* Train Card */
+  .train-card {
+    @apply rounded-lg p-3 sm:p-4 mb-2 cursor-pointer transition-colors duration-200;
+  }
+  
+  .train-card-normal {
+    @apply bg-blue-50 hover:bg-blue-100;
+  }
+  
+  .train-card-cancelled {
+    @apply bg-red-100 hover:bg-red-200;
+  }
+  
+  /* Responsive Container */
+  .container-responsive {
+    @apply w-full px-3 sm:px-4 md:px-6 lg:px-8 mx-auto max-w-7xl;
+  }
+  
+  /* Map Container */
+  .map-container {
+    @apply w-full h-64 sm:h-80 md:h-96 lg:h-[500px] relative rounded-lg overflow-hidden;
+  }
+  
+  /* Countdown Badge */
+  .countdown-badge {
+    @apply hidden sm:block text-xs sm:text-sm bg-blue-700/50 px-2 py-1 rounded;
+  }
+}
+
+@layer utilities {
+  /* Hide on mobile, show on desktop */
+  .show-desktop {
+    @apply hidden md:block;
+  }
+  
+  /* Show on mobile, hide on desktop */
+  .show-mobile {
+    @apply block md:hidden;
+  }
+  
+  /* Responsive text */
+  .text-responsive-sm {
+    @apply text-xs sm:text-sm;
+  }
+  
+  .text-responsive-base {
+    @apply text-sm sm:text-base;
+  }
+  
+  .text-responsive-lg {
+    @apply text-base sm:text-lg md:text-xl;
+  }
+  
+  .text-responsive-xl {
+    @apply text-lg sm:text-xl md:text-2xl;
+  }
+  
+  .text-responsive-2xl {
+    @apply text-xl sm:text-2xl md:text-3xl lg:text-4xl;
+  }
+  
+  /* Responsive spacing */
+  .p-responsive {
+    @apply p-3 sm:p-4 md:p-6 lg:p-8;
+  }
+  
+  .py-responsive {
+    @apply py-3 sm:py-4 md:py-6;
+  }
+  
+  .px-responsive {
+    @apply px-3 sm:px-4 md:px-6;
+  }
+  
+  .gap-responsive {
+    @apply gap-2 sm:gap-3 md:gap-4;
+  }
+  
+  /* Touch target helper */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+  
+  /* Line clamp */
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+  
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  
+  /* Safe area padding for notched devices */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+}

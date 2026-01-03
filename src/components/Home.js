@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
-import { Grid, Typography, Box, Divider, Button } from '@mui/material';
+import { Typography, Box, Button, Divider } from '@mui/material';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setPopularStations } from '../utils/inputSlice';
 import { stations } from '../constants/stations';
-import SearchTrains from './SearchTrains'; // Import the new SearchTrains component
+import SearchTrains from './SearchTrains';
 
 const Home = () => {
   const dispatch = useDispatch();
@@ -20,103 +20,107 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-l from-blue-50 to-purple-50 p-10">
-      <Grid
-        container
-        className="max-w-6xl mx-auto"
-        justifyContent="space-between"
-      >
-        {/* Left Side - Welcome and Popular Stations */}
-        <Grid item xs={12} md={7}>
-          <Box textAlign="center" className="mb-16">
-            <Typography
-              variant="h2"
-              className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-purple-700"
-            >
-              WELCOME
-            </Typography>
-            <Typography
-              variant="body1"
-              className="text-gray-700 mt-4"
-              style={{
-                fontSize: '1.25rem',
-                fontWeight: '500',
-                maxWidth: '600px',
-                margin: '0 auto',
-              }}
-            >
-              <strong>Train Radar</strong> provides real-time tracking of trains
-              across the UK, offering detailed journey information, status
-              updates, and route visualization on an interactive map.
-            </Typography>
-          </Box>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-indigo-50 p-responsive">
+      <div className="max-w-6xl mx-auto">
+        {/* Mobile: Stack vertically, Desktop: Side by side */}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
 
-          <Divider
-            sx={{ mb: 3 }}
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }}
-          />
+          {/* Left Side - Welcome and Popular Stations */}
+          <div className="flex-1 lg:flex-[1.4]">
+            {/* Welcome Section */}
+            <Box textAlign="center" sx={{ mb: { xs: 6, md: 10 } }}>
+              <Typography
+                variant="h2"
+                sx={{
+                  fontWeight: 800,
+                  background: 'linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  fontSize: { xs: '2rem', sm: '2.5rem', md: '3rem', lg: '3.5rem' },
+                  mb: 2
+                }}
+              >
+                WELCOME
+              </Typography>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: '#374151',
+                  fontSize: { xs: '0.95rem', sm: '1rem', md: '1.15rem' },
+                  fontWeight: 500,
+                  maxWidth: '600px',
+                  margin: '0 auto',
+                  lineHeight: 1.6,
+                  px: { xs: 1, sm: 2 }
+                }}
+              >
+                <strong>Train Radar</strong> provides real-time tracking of trains
+                across the UK, offering detailed journey information, status
+                updates, and route visualization on an interactive map.
+              </Typography>
+            </Box>
 
-          <Box>
-            <Typography
-              variant="h6"
-              className="font-semibold text-gray-800"
-              style={{
-                textTransform: 'uppercase',
-                marginBottom: '1.5rem',
-                fontSize: '1.5rem',
-                maxWidth: '600px',
-                fontWeight: '500',
-                letterSpacing: '0.05rem',
-              }}
-            >
-              Popular Departure Boards
-            </Typography>
+            <Divider sx={{ mb: 3, bgcolor: 'rgba(0, 0, 0, 0.1)' }} />
 
-            <Grid container spacing={2} className="mb-4">
-              {popularStations.map((station) => (
-                <Grid item xs={6} sm={4} key={station.crs}>
+            {/* Popular Stations */}
+            <Box>
+              <Typography
+                variant="h6"
+                sx={{
+                  textTransform: 'uppercase',
+                  mb: { xs: 2, md: 3 },
+                  fontSize: { xs: '1rem', sm: '1.15rem', md: '1.35rem' },
+                  fontWeight: 600,
+                  color: '#1f2937',
+                  letterSpacing: '0.03rem'
+                }}
+              >
+                Popular Departure Boards
+              </Typography>
+
+              {/* Responsive Grid: 2 cols mobile, 3 tablet, 4 desktop */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 mb-4">
+                {popularStations.map((station) => (
                   <Button
+                    key={station.crs}
                     variant="contained"
                     fullWidth
                     size="small"
-                    className="text-white"
                     onClick={() => handlePopularStationClick(station)}
-                    style={{
-                      padding: '5px 10px',
-                      fontSize: '0.875rem',
+                    sx={{
+                      py: { xs: 1, sm: 1.25 },
+                      px: { xs: 1.5, sm: 2 },
+                      fontSize: { xs: '0.75rem', sm: '0.8rem', md: '0.875rem' },
                       textTransform: 'none',
-                      background: 'linear-gradient(to-r, #6366F1, #8B5CF6)',
+                      background: 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)',
                       color: '#fff',
-                      borderColor: 'transparent',
-                      transition: 'background 0.3s',
-                    }}
-                    onMouseOver={(e) => {
-                      e.target.style.background =
-                        'linear-gradient(to-r, #4F46E5, #7C3AED)';
-                    }}
-                    onMouseOut={(e) => {
-                      e.target.style.background =
-                        'linear-gradient(to-r, #6366F1, #8B5CF6)';
+                      borderRadius: '8px',
+                      fontWeight: 500,
+                      boxShadow: '0 2px 8px rgba(99, 102, 241, 0.3)',
+                      transition: 'all 0.2s ease',
+                      minHeight: '44px',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+                        transform: 'translateY(-1px)',
+                        boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)',
+                      },
                     }}
                   >
                     {station.name}
                   </Button>
-                </Grid>
-              ))}
-            </Grid>
+                ))}
+              </div>
 
-            <Divider
-              sx={{ mt: 3, mb: 4 }}
-              style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }}
-            />
-          </Box>
-        </Grid>
+              <Divider sx={{ mt: 3, mb: 4, bgcolor: 'rgba(0, 0, 0, 0.1)' }} />
+            </Box>
+          </div>
 
-        {/* Right Side - Search Section */}
-        <Grid item xs={12} md={5}>
-          <SearchTrains /> {/* Use the new SearchTrains component here */}
-        </Grid>
-      </Grid>
+          {/* Right Side - Search Section */}
+          <div className="w-full lg:w-auto lg:min-w-[320px] lg:max-w-[400px]">
+            <SearchTrains />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

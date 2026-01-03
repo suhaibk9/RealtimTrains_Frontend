@@ -14,46 +14,66 @@ const ErrorComponent = ({
 
   return (
     <>
-      <Navbar /> {/* Include the Navbar at the top */}
+      <Navbar />
       <Box
         sx={{
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          height: 'calc(100vh - 64px)', // Adjust height to account for the Navbar
-          background: 'linear-gradient(to left, #ebf8ff, #f3e5f5)',
+          minHeight: 'calc(100vh - 56px)',
+          background: 'linear-gradient(to bottom right, #eff6ff, #f3e8ff)',
+          p: { xs: 2, sm: 3 },
         }}
       >
         <Paper
           elevation={3}
           sx={{
-            padding: '24px 32px',
+            p: { xs: 4, sm: 5, md: 6 },
             textAlign: 'center',
-            background: 'linear-gradient(to right, #ffffff, #f7f7f7)',
-            borderRadius: '8px',
-            maxWidth: '400px',
+            background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: { xs: '100%', sm: '400px' },
+            mx: 2,
           }}
         >
           <Typography
-            variant="h4"
-            sx={{ fontWeight: 'bold', marginBottom: '16px' }}
+            sx={{
+              fontWeight: 700,
+              mb: 2,
+              fontSize: { xs: '1.75rem', sm: '2rem' },
+              color: '#1f2937',
+            }}
           >
             Oops!
           </Typography>
           <Typography
-            variant="body1"
-            sx={{ color: '#333', marginBottom: '24px' }}
+            sx={{
+              color: '#4b5563',
+              mb: 4,
+              fontSize: { xs: '0.95rem', sm: '1rem' },
+              lineHeight: 1.6,
+            }}
           >
             {message}
           </Typography>
           <Button
             variant="contained"
-            color="primary"
             onClick={handleGoHome}
             sx={{
-              backgroundColor: '#2f80ed',
+              py: 1.5,
+              px: 4,
+              fontSize: { xs: '0.95rem', sm: '1rem' },
+              fontWeight: 600,
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+              minHeight: '48px',
+              transition: 'all 0.2s ease',
               '&:hover': {
-                backgroundColor: '#1c5db5',
+                background: 'linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)',
+                transform: 'translateY(-1px)',
+                boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)',
               },
             }}
           >

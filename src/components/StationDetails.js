@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
-import { Box, Typography, Grid, Paper, Container } from '@mui/material';
+import { Box, Typography, Paper, Container } from '@mui/material';
 import axios from 'axios';
 import { useParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import TrainLoader from '../customComponents/TrainLoader';
+import API from '../utils/api';
 import { stations } from '../constants/stations';
 import {
   setTrainData,
@@ -18,9 +19,9 @@ import {
   setOpen,
 } from '../utils/inputSlice';
 import { setTime } from '../utils/navbarSlice';
-import SearchTrains from './SearchTrains'; // Import the SearchTrains component
+import SearchTrains from './SearchTrains';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css'; // Import the toastify CSS
+import 'react-toastify/dist/ReactToastify.css';
 
 const StationDetails = () => {
   const { stationCode } = useParams();
@@ -29,6 +30,7 @@ const StationDetails = () => {
   const loading = useSelector((state) => state.station.loading);
   const stationName = useSelector((state) => state.station.stationName);
   const firstLoad = useSelector((state) => state.station.firstRender);
+
   useEffect(() => {
     const station = stations.find((st) => st.crs === stationCode);
     const stationName = station ? station.name : 'Unknown Station';
@@ -36,18 +38,16 @@ const StationDetails = () => {
   }, [stationCode, dispatch]);
 
   const fetchTrainData = () => {
-      const renderBaseURL='https://realtimtrains-backend.onrender.com';
-    const azureBaseURL='https://realtime-train-backend-bremfdd7d3e0bxg4.uksouth-01.azurewebsites.net';
     if (stationCode) {
       dispatch(setLoading(true));
       axios
-        .get(`${renderBaseURL}/search/${stationCode}`)
+        .get(API.getStationUrl(stationCode))
         .then((response) => {
           dispatch(setTrainData(response.data.services));
           dispatch(setLoading(false));
           dispatch(setSelectedStation(null));
           dispatch(setTimeLoaded(new Date()));
-          dispatch(setTime(new Date().toISOString())); // Set the timer to 60 seconds
+          dispatch(setTime(new Date().toISOString()));
         })
         .catch((error) => {
           console.error('Error fetching train data:', error);
@@ -57,18 +57,16 @@ const StationDetails = () => {
   };
 
   const fetchTrainDataSuccessive = () => {
-    const renderBaseURL='https://realtimtrains-backend.onrender.com';
-    const azureBaseURL='https://realtime-train-backend-bremfdd7d3e0bxg4.uksouth-01.azurewebsites.net';
     if (stationCode) {
       dispatch(setLoading(true));
       axios
-        .get(`${renderBaseURL}/search/${stationCode}`)
+        .get(API.getStationUrl(stationCode))
         .then((response) => {
           dispatch(setTrainData(response.data.services));
           dispatch(setLoading(false));
           dispatch(setSelectedStation(null));
           dispatch(setTimeLoaded(new Date()));
-          dispatch(setTime(new Date().toISOString())); // Set the timer to 60 seconds
+          dispatch(setTime(new Date().toISOString()));
           toast.success('Trains Updated');
         })
         .catch((error) => {
@@ -79,11 +77,10 @@ const StationDetails = () => {
   };
 
   useEffect(() => {
-    fetchTrainData(); // Initial data fetch
+    fetchTrainData();
     if (firstLoad) dispatch(setFirstRender(false));
-    const intervalId = setInterval(fetchTrainDataSuccessive, 60000); // Fetch data every minute
-
-    return () => clearInterval(intervalId); // Cleanup interval on component unmount
+    const intervalId = setInterval(fetchTrainDataSuccessive, 60000);
+    return () => clearInterval(intervalId);
   }, [stationCode, dispatch]);
 
   const renderTrainBox = (service) => {
@@ -110,89 +107,173 @@ const StationDetails = () => {
         style={{ textDecoration: 'none' }}
       >
         <Paper
-          elevation={3}
+          elevation={2}
           sx={{
-            borderRadius: '4px',
-            padding: '8px',
-            marginBottom: '8px',
-            backgroundColor: isCancelled ? '#FFCCCC' : '#E3F2FD',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            borderRadius: '12px',
+            p: { xs: 2, sm: 2.5 },
+            mb: 2,
+            backgroundColor: isCancelled ? '#fee2e2' : '#eff6ff',
+            display: 'block',
             cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            border: isCancelled ? '1px solid #fecaca' : '1px solid #dbeafe',
             '&:hover': {
-              backgroundColor: isCancelled ? '#FFB3B3' : '#BBDEFB',
+              backgroundColor: isCancelled ? '#fecaca' : '#dbeafe',
+              transform: 'translateY(-2px)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
             },
           }}
         >
-          <Grid container alignItems="center">
-            <Grid item xs={2}>
-              <Typography variant="h6" sx={{ textAlign: 'center' }}>
+          {/* Mobile Layout */}
+          <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, color: '#1e40af' }}>
                 {gbttBookedDeparture}
               </Typography>
-            </Grid>
-            <Grid item xs={6}>
-              <Typography variant="h6">
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
+                  color: isCancelled ? '#dc2626' : '#1d4ed8',
+                  bgcolor: isCancelled ? '#fef2f2' : '#eff6ff',
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: '6px',
+                  fontSize: '0.8rem'
+                }}
+              >
+                {platformInfo}
+              </Typography>
+            </Box>
+            <Typography variant="body1" sx={{ fontWeight: 600, mb: 0.5, color: '#1f2937' }}>
+              to {service.locationDetail.destination[0].description}
+            </Typography>
+            {expectedTime && (
+              <Typography variant="body2" sx={{ color: '#059669', fontWeight: 500, mb: 0.5 }}>
+                {expectedTime}
+              </Typography>
+            )}
+            <Typography variant="body2" sx={{ color: '#6b7280' }}>
+              {atocName} service
+            </Typography>
+          </Box>
+
+          {/* Desktop Layout */}
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center' }}>
+            <Box sx={{ width: '80px', flexShrink: 0 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, textAlign: 'center', color: '#1e40af' }}>
+                {gbttBookedDeparture}
+              </Typography>
+            </Box>
+            <Box sx={{ flex: 1, px: 2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: '#1f2937' }}>
                 to {service.locationDetail.destination[0].description}
               </Typography>
-              <Typography variant="body2">{expectedTime}</Typography>
-              <Typography variant="body2" color="textSecondary">
+              {expectedTime && (
+                <Typography variant="body2" sx={{ color: '#059669', fontWeight: 500 }}>
+                  {expectedTime}
+                </Typography>
+              )}
+              <Typography variant="body2" sx={{ color: '#6b7280' }}>
                 {atocName} service
               </Typography>
-            </Grid>
-            <Grid item xs={4} textAlign="right">
-              <Typography variant="h6">{platformInfo}</Typography>
-            </Grid>
-          </Grid>
+            </Box>
+            <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 600,
+                  color: isCancelled ? '#dc2626' : '#1d4ed8'
+                }}
+              >
+                {platformInfo}
+              </Typography>
+            </Box>
+          </Box>
         </Paper>
       </Link>
     );
   };
 
   return (
-    <Container
-      maxWidth="lg"
+    <Box
       sx={{
-        display: 'flex',
-        gap: 2,
-        marginTop: '24px', // Added margin to pull content down from the navbar
+        minHeight: '100vh',
+        background: 'linear-gradient(to bottom right, #eff6ff, #f3e8ff)',
       }}
     >
-      <ToastContainer /> {/* Add ToastContainer to render toasts */}
-      <Box
+      <ToastContainer />
+      <Container
+        maxWidth="lg"
         sx={{
-          flex: 1,
-          padding: '24px',
-          background: 'linear-gradient(to left, #ebf8ff, #f3e5f5)',
-          borderRadius: '8px',
+          py: { xs: 2, sm: 3, md: 4 },
+          px: { xs: 2, sm: 3 },
         }}
       >
-        <Paper
-          elevation={3}
+        {/* Mobile: Stack vertically, Desktop: Side by side */}
+        <Box
           sx={{
-            padding: '16px',
-            marginBottom: '16px',
-            textAlign: 'center',
-            background: 'linear-gradient(to right, #ffffff, #f7f7f7)',
+            display: 'flex',
+            flexDirection: { xs: 'column', lg: 'row' },
+            gap: { xs: 3, lg: 4 },
           }}
         >
-          <Typography variant="h4" gutterBottom>
-            Trains Departing from {stationName}
-          </Typography>
-        </Paper>
+          {/* Train List */}
+          <Box sx={{ flex: 1, order: { xs: 2, lg: 1 } }}>
+            <Paper
+              elevation={3}
+              sx={{
+                p: { xs: 2, sm: 3 },
+                mb: 3,
+                textAlign: 'center',
+                background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+                borderRadius: '16px',
+              }}
+            >
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: '1.25rem', sm: '1.5rem', md: '1.75rem' },
+                  color: '#1f2937'
+                }}
+              >
+                Trains from {stationName}
+              </Typography>
+            </Paper>
 
-        {loading ? (
-          <TrainLoader />
-        ) : trainData.length > 0 ? (
-          <Box>{trainData.map((service) => renderTrainBox(service))}</Box>
-        ) : (
-          <Typography>No train data available</Typography>
-        )}
-      </Box>
-      <Box sx={{ flex: 1, maxWidth: '400px' }}>
-        <SearchTrains /> {/* Use the SearchTrains component here */}
-      </Box>
-    </Container>
+            {loading ? (
+              <TrainLoader />
+            ) : trainData.length > 0 ? (
+              <Box>{trainData.map((service) => renderTrainBox(service))}</Box>
+            ) : (
+              <Paper
+                elevation={2}
+                sx={{
+                  p: 4,
+                  textAlign: 'center',
+                  borderRadius: '12px',
+                  bgcolor: '#fef3c7'
+                }}
+              >
+                <Typography sx={{ color: '#92400e' }}>No train data available</Typography>
+              </Paper>
+            )}
+          </Box>
+
+          {/* Search Component */}
+          <Box
+            sx={{
+              width: { xs: '100%', lg: '360px' },
+              flexShrink: 0,
+              order: { xs: 1, lg: 2 }
+            }}
+          >
+            <SearchTrains />
+          </Box>
+        </Box>
+      </Container>
+    </Box>
   );
 };
 

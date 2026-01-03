@@ -18,6 +18,7 @@ import {
 } from '../utils/inputSlice';
 import { stations } from '../constants/stations';
 import { setFirstRender } from '../utils/stationSlice';
+
 const SearchTrains = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -51,29 +52,42 @@ const SearchTrains = () => {
   };
 
   return (
-    <Box display="flex" justifyContent="center">
+    <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
       <Paper
         elevation={3}
-        className="p-6 bg-gradient-to-r from-white to-gray-100 rounded-lg shadow-md"
-        style={{ width: '100%', maxWidth: '400px' }}
+        sx={{
+          p: { xs: 3, sm: 4, md: 5 },
+          background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+          borderRadius: '16px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+          width: '100%',
+          maxWidth: { xs: '100%', lg: '400px' },
+        }}
       >
         <Typography
           variant="h6"
-          className="font-semibold text-gray-800"
-          sx={{ mb: 6 }}
-          style={{
-            fontSize: '1.5rem',
-            fontWeight: '500',
+          sx={{
+            mb: { xs: 3, sm: 4 },
+            fontSize: { xs: '1.15rem', sm: '1.35rem' },
+            fontWeight: 600,
             textAlign: 'center',
-            letterSpacing: '0.05rem',
+            letterSpacing: '0.02rem',
+            color: '#1f2937',
           }}
         >
           Search for Trains
         </Typography>
+
         <Autocomplete
           options={stations}
           getOptionLabel={(option) => `${option.name}`}
-          className="w-full mb-4"
+          sx={{
+            mb: 3,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '12px',
+              bgcolor: 'white',
+            }
+          }}
           onChange={handleStationSelect}
           onInputChange={handleInputChange}
           inputValue={inputValue}
@@ -88,18 +102,14 @@ const SearchTrains = () => {
           renderOption={(props, option) => (
             <li
               {...props}
-              className="flex justify-between"
               style={{
-                padding: '8px 12px',
+                padding: '12px 16px',
                 cursor: 'pointer',
                 backgroundColor: 'white',
                 transition: 'background-color 0.2s ease-in-out',
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundColor = '#f0f0f0';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundColor = 'white';
+                minHeight: '48px',
+                display: 'flex',
+                alignItems: 'center',
               }}
             >
               <span>{option.name}</span>
@@ -114,48 +124,67 @@ const SearchTrains = () => {
                 ...params.InputProps,
                 endAdornment: null,
               }}
-              className="bg-white rounded-lg"
             />
           )}
         />
 
         {/* Recently Selected Buttons */}
-        <Box display="flex" flexWrap="wrap" gap={1} className="mb-4">
-          {recentlySelected.map((station, index) => (
-            <Button
-              key={index}
-              variant="contained"
-              size="small"
-              className="text-white"
-              onClick={() => handleRecentStationClick(station)}
-              style={{
-                padding: '4px 8px',
-                fontSize: '0.75rem',
-                textTransform: 'none',
-                background: 'linear-gradient(to-r, #6366F1, #8B5CF6)',
-                color: '#fff',
-                borderColor: 'transparent',
-                transition: 'background 0.3s',
-              }}
-              onMouseOver={(e) => {
-                e.target.style.background =
-                  'linear-gradient(to-r, #4F46E5, #7C3AED)';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.background =
-                  'linear-gradient(to-r, #6366F1, #8B5CF6)';
-              }}
-            >
-              {station.name}
-            </Button>
-          ))}
-        </Box>
+        {recentlySelected.length > 0 && (
+          <Box sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            mb: 3
+          }}>
+            {recentlySelected.map((station, index) => (
+              <Button
+                key={index}
+                variant="contained"
+                size="small"
+                onClick={() => handleRecentStationClick(station)}
+                sx={{
+                  py: 0.75,
+                  px: 1.5,
+                  fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                  textTransform: 'none',
+                  background: 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)',
+                  color: '#fff',
+                  borderRadius: '8px',
+                  minHeight: '36px',
+                  boxShadow: '0 2px 6px rgba(99, 102, 241, 0.25)',
+                  transition: 'all 0.2s ease',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                {station.name}
+              </Button>
+            ))}
+          </Box>
+        )}
 
         <Button
           variant="contained"
           color="primary"
+          fullWidth
           onClick={handleSearchClick}
-          className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 rounded-lg"
+          sx={{
+            py: { xs: 1.5, sm: 1.75 },
+            fontSize: { xs: '0.95rem', sm: '1rem' },
+            fontWeight: 600,
+            borderRadius: '12px',
+            background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+            minHeight: '48px',
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)',
+              transform: 'translateY(-1px)',
+              boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)',
+            },
+          }}
         >
           Search
         </Button>

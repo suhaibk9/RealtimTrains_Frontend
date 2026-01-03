@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import API from '../utils/api';
 import {
   Box,
   Typography,
-  Grid,
   Paper,
   Container,
   CircularProgress,
@@ -27,8 +27,9 @@ import { setTime } from '../utils/navbarSlice';
 import stationData from '../constants/station_coords.json';
 import 'leaflet-arrowheads';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css'; // Import the toastify CSS
+import 'react-toastify/dist/ReactToastify.css';
 import { setServiceData, setLocationsCoords } from '../utils/detailsSlice';
+
 let DefaultIcon = L.icon({
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
@@ -38,24 +39,20 @@ L.Marker.prototype.options.icon = DefaultIcon;
 
 const ServiceDetails = () => {
   const { serviceUid, year, month, day } = useParams();
-  // const [serviceData, setServiceData] = useState(null);
   const [locationsCoords, setLocationsCoords] = useState([]);
   const serviceData = useSelector((state) => state.details.serviceData);
- // const locationsCoords = useSelector((state) => state.details.locationCoords);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const dispatch = useDispatch();
   const coordinatesMap = useSelector((state) => state.map.coordinatesMap);
 
   const fetchServiceData = async () => {
-     const renderBaseURL='https://realtimtrains-backend.onrender.com';
-    const azureBaseURL='https://realtime-train-backend-bremfdd7d3e0bxg4.uksouth-01.azurewebsites.net';
     try {
       const response = await axios.get(
-        `${renderBaseURL}/service/${serviceUid}/${year}/${month}/${day}`
+        API.getServiceUrl(serviceUid, year, month, day)
       );
       dispatch(setServiceData(response.data));
-      dispatch(setTime(new Date().toISOString())); // Set the timer to 60 seconds
+      dispatch(setTime(new Date().toISOString()));
     } catch (error) {
       console.error('Error fetching service data:', error);
       setError('Failed to fetch service data.');
@@ -63,14 +60,15 @@ const ServiceDetails = () => {
       setLoading(false);
     }
   };
+
   const fetchServiceDataSuccessive = async () => {
     try {
       const response = await axios.get(
-        `https://realtimtrains-backend.onrender.com/service/${serviceUid}/${year}/${month}/${day}`
+        API.getServiceUrl(serviceUid, year, month, day)
       );
       dispatch(setServiceData(response.data));
-      dispatch(setTime(new Date().toISOString())); // Set the timer to 60 seconds
-      toast.success('Services Updated'); // Show toast notification
+      dispatch(setTime(new Date().toISOString()));
+      toast.success('Services Updated');
     } catch (error) {
       console.error('Error fetching service data:', error);
       setError('Failed to fetch service data.');
@@ -80,22 +78,18 @@ const ServiceDetails = () => {
   };
 
   useEffect(() => {
-    fetchServiceData(); // Initial fetch
-
+    fetchServiceData();
     const intervalId = setInterval(() => {
-      fetchServiceDataSuccessive(); // Fetch every 60 seconds
+      fetchServiceDataSuccessive();
     }, 60000);
-
-    return () => clearInterval(intervalId); // Cleanup on component unmount
-
-    // serviceUid, year, month, day
+    return () => clearInterval(intervalId);
   }, []);
 
   const fetchCoordinatesWithRetry = async (location, retries = 3) => {
     for (let i = 0; i < retries; i++) {
       try {
         const response = await axios.get(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${location.description}`,
+          API.getGeocodingUrl(location.description),
           { timeout: 10000 }
         );
         if (response) {
@@ -164,8 +158,6 @@ const ServiceDetails = () => {
 
         if (originCoord) coords.unshift(originCoord);
         if (destinationCoord) coords.push(destinationCoord);
-
-        // dispatch(setLocationsCoords(coords));
         setLocationsCoords(coords);
       };
 
@@ -176,21 +168,22 @@ const ServiceDetails = () => {
   const getLocationStatus = (serviceLocation) => {
     switch (serviceLocation) {
       case 'APPR_STAT':
-        return 'Approaching Station';
+        return 'Approaching';
       case 'APPR_PLAT':
         return 'Arriving';
       case 'AT_PLAT':
         return 'At Platform';
       case 'DEP_PREP':
-        return 'Preparing to Depart';
+        return 'Preparing';
       case 'DEP_READY':
-        return 'Ready to Depart';
+        return 'Ready';
       default:
         return '';
     }
   };
 
-  const renderLocationRow = (location) => {
+  // Mobile Card Layout for each location
+  const renderMobileCard = (location, index) => {
     const {
       crs,
       description,
@@ -210,89 +203,156 @@ const ServiceDetails = () => {
         ? displayAs
         : getLocationStatus(serviceLocation);
 
-    const delayText =
-      realtimeGbttArrivalLateness || realtimeGbttDepartureLateness
-        ? `+${Math.max(
-            realtimeGbttArrivalLateness || 0,
-            realtimeGbttDepartureLateness || 0
-          )}`
-        : '';
+    const delayMins = Math.max(
+      realtimeGbttArrivalLateness || 0,
+      realtimeGbttDepartureLateness || 0
+    );
 
     return (
-      <Grid
-        container
-        key={crs}
-        sx={{ padding: '8px 0', borderBottom: '1px solid #ddd' }}
-        alignItems="center"
+      <Paper
+        key={`${crs}-${index}`}
+        elevation={1}
+        sx={{
+          p: 2,
+          mb: 2,
+          borderRadius: '12px',
+          bgcolor: displayAs === 'ORIGIN' ? '#ecfdf5' : displayAs === 'DESTINATION' ? '#fef3c7' : '#ffffff',
+          border: '1px solid',
+          borderColor: displayAs === 'ORIGIN' ? '#a7f3d0' : displayAs === 'DESTINATION' ? '#fde68a' : '#e5e7eb',
+        }}
       >
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {crs}
-          </Typography>
-        </Grid>
-        <Grid item xs={5}>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Typography variant="body2" sx={{ marginRight: '16px' }}>
+        {/* Header: Station Name + Status */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
+          <Box>
+            <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: '#1f2937' }}>
               {description}
             </Typography>
-            {statusText && (
-              <Box
-                sx={{
-                  backgroundColor: '#f0f0f0',
-                  padding: '4px 8px',
-                  borderRadius: '4px',
-                  display: 'inline-block',
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ fontStyle: 'italic' }}
-                >
-                  {statusText}
-                </Typography>
-              </Box>
-            )}
+            <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>
+              {crs}
+            </Typography>
           </Box>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {platform ? `Platform ${platform}` : 'TBD'}
+          {statusText && (
+            <Box
+              sx={{
+                bgcolor: displayAs === 'ORIGIN' ? '#10b981' : displayAs === 'DESTINATION' ? '#f59e0b' : '#6366f1',
+                color: 'white',
+                px: 1.5,
+                py: 0.5,
+                borderRadius: '6px',
+                fontSize: '0.7rem',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+              }}
+            >
+              {statusText}
+            </Box>
+          )}
+        </Box>
+
+        {/* Time Grid */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
+          <Box>
+            <Typography sx={{ fontSize: '0.7rem', color: '#9ca3af', mb: 0.25 }}>Planned Arr</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{gbttBookedArrival || '-'}</Typography>
+          </Box>
+          <Box>
+            <Typography sx={{ fontSize: '0.7rem', color: '#9ca3af', mb: 0.25 }}>Planned Dep</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{gbttBookedDeparture || '-'}</Typography>
+          </Box>
+          <Box>
+            <Typography sx={{ fontSize: '0.7rem', color: '#9ca3af', mb: 0.25 }}>Actual Arr</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', color: '#059669' }}>{realtimeArrival || '-'}</Typography>
+          </Box>
+          <Box>
+            <Typography sx={{ fontSize: '0.7rem', color: '#9ca3af', mb: 0.25 }}>Actual Dep</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', color: '#059669' }}>{realtimeDeparture || '-'}</Typography>
+          </Box>
+        </Box>
+
+        {/* Footer: Platform + Delay */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1.5, pt: 1.5, borderTop: '1px solid #e5e7eb' }}>
+          <Typography sx={{ fontSize: '0.8rem', color: '#4b5563' }}>
+            {platform ? `Platform ${platform}` : 'Platform TBD'}
           </Typography>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {gbttBookedArrival || '-'}
-          </Typography>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {gbttBookedDeparture || '-'}
-          </Typography>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {realtimeArrival || '-'}
-          </Typography>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography variant="body2" sx={{ textAlign: 'center' }}>
-            {realtimeDeparture || '-'}
-          </Typography>
-        </Grid>
-        <Grid item xs={1}>
-          <Typography
-            variant="body2"
-            sx={{ textAlign: 'center', color: 'error.main' }}
-          >
-            {delayText}
-          </Typography>
-        </Grid>
-      </Grid>
+          {delayMins > 0 && (
+            <Typography sx={{ fontSize: '0.8rem', color: '#dc2626', fontWeight: 600 }}>
+              +{delayMins} min
+            </Typography>
+          )}
+        </Box>
+      </Paper>
+    );
+  };
+
+  // Desktop Row Layout
+  const renderDesktopRow = (location, index) => {
+    const {
+      crs,
+      description,
+      platform,
+      gbttBookedArrival,
+      gbttBookedDeparture,
+      realtimeArrival,
+      realtimeDeparture,
+      realtimeGbttArrivalLateness,
+      realtimeGbttDepartureLateness,
+      displayAs,
+      serviceLocation,
+    } = location;
+
+    const statusText =
+      displayAs === 'ORIGIN' || displayAs === 'DESTINATION'
+        ? displayAs
+        : getLocationStatus(serviceLocation);
+
+    const delayMins = Math.max(
+      realtimeGbttArrivalLateness || 0,
+      realtimeGbttDepartureLateness || 0
+    );
+
+    return (
+      <Box
+        key={`${crs}-${index}`}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: '60px 1fr 80px 70px 70px 70px 70px 60px',
+          gap: 1,
+          py: 1.5,
+          px: 2,
+          borderBottom: '1px solid #e5e7eb',
+          alignItems: 'center',
+          bgcolor: displayAs === 'ORIGIN' ? '#f0fdf4' : displayAs === 'DESTINATION' ? '#fefce8' : 'transparent',
+          '&:hover': { bgcolor: '#f9fafb' },
+        }}
+      >
+        <Typography sx={{ fontSize: '0.8rem', fontWeight: 500, textAlign: 'center' }}>{crs}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography sx={{ fontSize: '0.85rem', fontWeight: 500 }}>{description}</Typography>
+          {statusText && (
+            <Box
+              sx={{
+                bgcolor: displayAs === 'ORIGIN' ? '#10b981' : displayAs === 'DESTINATION' ? '#f59e0b' : '#e5e7eb',
+                color: displayAs === 'ORIGIN' || displayAs === 'DESTINATION' ? 'white' : '#4b5563',
+                px: 1,
+                py: 0.25,
+                borderRadius: '4px',
+                fontSize: '0.65rem',
+                fontWeight: 500,
+              }}
+            >
+              {statusText}
+            </Box>
+          )}
+        </Box>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center' }}>{platform ? `Plat ${platform}` : 'TBD'}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center' }}>{gbttBookedArrival || '-'}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center' }}>{gbttBookedDeparture || '-'}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center', color: '#059669' }}>{realtimeArrival || '-'}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center', color: '#059669' }}>{realtimeDeparture || '-'}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', textAlign: 'center', color: delayMins > 0 ? '#dc2626' : '#6b7280', fontWeight: delayMins > 0 ? 600 : 400 }}>
+          {delayMins > 0 ? `+${delayMins}` : '-'}
+        </Typography>
+      </Box>
     );
   };
 
@@ -301,11 +361,19 @@ const ServiceDetails = () => {
   }
 
   if (error) {
-    return <Typography>{error}</Typography>;
+    return (
+      <Box sx={{ p: 4, textAlign: 'center' }}>
+        <Typography color="error">{error}</Typography>
+      </Box>
+    );
   }
 
   if (!serviceData) {
-    return <Typography>No service data available.</Typography>;
+    return (
+      <Box sx={{ p: 4, textAlign: 'center' }}>
+        <Typography>No service data available.</Typography>
+      </Box>
+    );
   }
 
   const { trainIdentity, origin, destination, locations } = serviceData;
@@ -313,111 +381,113 @@ const ServiceDetails = () => {
   return (
     <Box
       sx={{
-        background: 'linear-gradient(to left, #ebf8ff, #f3e5f5)',
-        padding: '40px',
+        minHeight: '100vh',
+        background: 'linear-gradient(to bottom right, #eff6ff, #f3e8ff)',
+        py: { xs: 2, sm: 3, md: 4 },
+        px: { xs: 2, sm: 3 },
       }}
     >
-      <ToastContainer /> {/* Add ToastContainer to render toasts */}
-      <Container maxWidth="lg">
+      <ToastContainer />
+      <Container maxWidth="lg" disableGutters>
+        {/* Header Card */}
         <Paper
           elevation={3}
           sx={{
-            padding: '24px',
-            marginBottom: '24px',
+            p: { xs: 3, sm: 4 },
+            mb: 3,
             textAlign: 'center',
-            background: 'linear-gradient(to right, #ffffff, #f7f7f7)',
+            background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+            borderRadius: '16px',
           }}
         >
           <Typography
-            variant="h4"
-            sx={{ fontWeight: 'bold', marginBottom: '12px' }}
+            sx={{
+              fontWeight: 700,
+              mb: 1,
+              fontSize: { xs: '1.1rem', sm: '1.5rem', md: '1.75rem' },
+              color: '#1f2937',
+            }}
           >
-            {trainIdentity} - {origin[0].description} to{' '}
-            {destination[0].description}
+            {trainIdentity} - {origin[0].description} to {destination[0].description}
           </Typography>
-          <Typography variant="subtitle1" color="textSecondary">
+          <Typography sx={{ color: '#6b7280', fontSize: { xs: '0.85rem', sm: '1rem' } }}>
             Departing {year}-{month}-{day}
           </Typography>
         </Paper>
 
+        {/* Schedule Table/Cards */}
         <Paper
           elevation={3}
           sx={{
-            padding: '16px',
-            marginBottom: '24px',
-            background: 'linear-gradient(to right, #ffffff, #f7f7f7)',
+            mb: 3,
+            borderRadius: '16px',
+            overflow: 'hidden',
+            background: '#ffffff',
           }}
         >
-          <Grid
-            container
+          {/* Desktop Header */}
+          <Box
             sx={{
-              padding: '8px 16px',
-              backgroundColor: '#f5f5f5',
-              fontWeight: 'bold',
+              display: { xs: 'none', md: 'grid' },
+              gridTemplateColumns: '60px 1fr 80px 70px 70px 70px 70px 60px',
+              gap: 1,
+              p: 2,
+              bgcolor: '#f1f5f9',
+              fontWeight: 600,
+              fontSize: '0.75rem',
+              color: '#475569',
+              textTransform: 'uppercase',
             }}
-            alignItems="center"
           >
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                CRS
-              </Typography>
-            </Grid>
-            <Grid item xs={5}>
-              <Typography variant="body2" sx={{ textAlign: 'left' }}>
-                Location
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Platform
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Planned Arr
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Planned Dep
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Real Arr
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Real Dep
-              </Typography>
-            </Grid>
-            <Grid item xs={1}>
-              <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                Delay
-              </Typography>
-            </Grid>
-          </Grid>
-          {locations.map((location) => renderLocationRow(location))}
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>CRS</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit' }}>Location</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Platform</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Pln Arr</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Pln Dep</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Act Arr</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Act Dep</Typography>
+            <Typography sx={{ fontSize: 'inherit', fontWeight: 'inherit', textAlign: 'center' }}>Delay</Typography>
+          </Box>
+
+          {/* Desktop Rows */}
+          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+            {locations.map((location, index) => renderDesktopRow(location, index))}
+          </Box>
+
+          {/* Mobile Cards */}
+          <Box sx={{ display: { xs: 'block', md: 'none' }, p: 2 }}>
+            {locations.map((location, index) => renderMobileCard(location, index))}
+          </Box>
         </Paper>
 
+        {/* Route Map */}
         <Paper
           elevation={3}
           sx={{
-            padding: '16px',
-            background: 'linear-gradient(to right, #ffffff, #f7f7f7)',
+            borderRadius: '16px',
+            overflow: 'hidden',
+            background: '#ffffff',
           }}
         >
-          <Typography
-            variant="h5"
-            sx={{ marginBottom: '16px', textAlign: 'center' }}
-          >
-            Route Map
-          </Typography>
-          <Box sx={{ width: '100%', height: '500px', position: 'relative' }}>
-            {locationsCoords &&
-            locationsCoords.length > 0 &&
-            locationsCoords[0]?.lat ? (
+          <Box sx={{ p: { xs: 2, sm: 3 } }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                mb: 2,
+                textAlign: 'center',
+                fontSize: { xs: '1rem', sm: '1.25rem' },
+                color: '#1f2937',
+              }}
+            >
+              Route Map
+            </Typography>
+          </Box>
+          <Box sx={{
+            width: '100%',
+            height: { xs: '250px', sm: '350px', md: '450px' },
+            position: 'relative'
+          }}>
+            {locationsCoords && locationsCoords.length > 0 && locationsCoords[0]?.lat ? (
               <MapContainer
                 center={[locationsCoords[0].lat, locationsCoords[0].lon]}
                 zoom={10}
@@ -428,13 +498,10 @@ const ServiceDetails = () => {
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 />
                 <Polyline
-                  positions={locationsCoords.map((coord) => [
-                    coord.lat,
-                    coord.lon,
-                  ])}
-                  color="blue"
+                  positions={locationsCoords.map((coord) => [coord.lat, coord.lon])}
+                  color="#4f46e5"
                   weight={4}
-                  opacity={0.6}
+                  opacity={0.7}
                   arrowheads={{ frequency: '200m', size: '15px' }}
                 />
                 {locationsCoords.map(
@@ -455,6 +522,7 @@ const ServiceDetails = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   height: '100%',
+                  bgcolor: '#f8fafc',
                 }}
               >
                 <CircularProgress />

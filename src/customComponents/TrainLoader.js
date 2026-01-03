@@ -29,6 +29,12 @@ const TrainLoader = ({ message }) => {
             width: 109px;
             transform: scale(1.2);
           }
+          
+          @media (max-width: 400px) {
+            .train-container {
+              transform: scale(0.9);
+            }
+          }
 
           .engine-head {
             float: right;

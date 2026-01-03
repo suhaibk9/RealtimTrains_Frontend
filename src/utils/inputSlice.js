@@ -20,11 +20,16 @@ const inputSlice = createSlice({
       state.open = action.payload;
     },
     setRecentlySelected: (state, action) => {
-      if (state.recentlySelected.length < 5) {
-        state.recentlySelected.push(action.payload);
-      } else {
-        state.recentlySelected.shift();
-        state.recentlySelected.push(action.payload);
+      const newStation = action.payload;
+      // Remove duplicate if exists (by crs code)
+      state.recentlySelected = state.recentlySelected.filter(
+        (station) => station.crs !== newStation.crs
+      );
+      // Add to front of array
+      state.recentlySelected.unshift(newStation);
+      // Keep only 5 most recent
+      if (state.recentlySelected.length > 5) {
+        state.recentlySelected = state.recentlySelected.slice(0, 5);
       }
     },
     setPopularStations: (state, action) => {
@@ -37,6 +42,6 @@ export const {
   setInputValue,
   setOpen,
   setPopularStations,
-    setRecentlySelected,
+  setRecentlySelected,
 } = inputSlice.actions;
 export default inputSlice.reducer;
