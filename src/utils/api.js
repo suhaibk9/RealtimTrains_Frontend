@@ -1,9 +1,8 @@
 // API Configuration
-// Change this to 'http://localhost:3000' for local development
-// or use environment variable REACT_APP_API_URL
+// Uncomment the localhost line for local development
+// const API_BASE_URL = 'http://localhost:3000';
 
-// const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://realtimtrains-backend.onrender.com';
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = 'https://realtimtrains-backend.onrender.com';
 
 export const API = {
     BASE_URL: API_BASE_URL,
