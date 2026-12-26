@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useCountdown } from '../utils/nextUpdate';
 
 export const SlowNotice = () => (
   <p role="status" className="notice">
@@ -46,7 +47,25 @@ export const Skeleton = ({ label, rows = 6 }) => (
   </div>
 );
 
-export const UpdateBar = ({ updatedAt, refreshing, error, onRefresh }) => (
+const RefreshButton = ({ canRefreshAt, refreshing, onRefresh }) => {
+  const wait = useCountdown(canRefreshAt);
+  let label = 'Refresh now';
+  if (refreshing) label = 'Refreshing…';
+  else if (wait > 0) label = `Refresh in ${wait}s`;
+
+  return (
+    <button
+      type="button"
+      className="text-button tabular-nums"
+      onClick={onRefresh}
+      disabled={refreshing || wait > 0}
+    >
+      {label}
+    </button>
+  );
+};
+
+export const UpdateBar = ({ updatedAt, error, ...button }) => (
   <div className="flex flex-wrap items-center gap-x-4 text-sm text-slate-600">
     <p role="status">
       {error ? (
@@ -55,16 +74,9 @@ export const UpdateBar = ({ updatedAt, refreshing, error, onRefresh }) => (
           {updatedAt.toLocaleTimeString('en-GB')}.
         </span>
       ) : (
-        <>Updated at {updatedAt.toLocaleTimeString('en-GB')}, refreshes every 2 minutes</>
+        <>Updated at {updatedAt.toLocaleTimeString('en-GB')}</>
       )}
     </p>
-    <button
-      type="button"
-      className="text-button"
-      onClick={onRefresh}
-      disabled={refreshing}
-    >
-      {refreshing ? 'Refreshing…' : 'Refresh now'}
-    </button>
+    <RefreshButton {...button} />
   </div>
 );

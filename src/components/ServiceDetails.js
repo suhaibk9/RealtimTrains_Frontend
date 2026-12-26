@@ -8,7 +8,7 @@ import usePolling from '../utils/usePolling';
 
 const ServiceDetails = () => {
   const { serviceUid, year, month, day } = useParams();
-  const { data, error, loading, refreshing, slow, updatedAt, refresh } =
+  const { data, error, loading, refreshing, slow, updatedAt, canRefreshAt, refresh } =
     usePolling(getServiceUrl(serviceUid, year, month, day));
 
   if (loading) {
@@ -30,7 +30,7 @@ const ServiceDetails = () => {
 
   return (
     <ServiceView service={data} subtitle={formatDate(year, month, day)}>
-      <UpdateBar {...{ updatedAt, refreshing, error }} onRefresh={refresh} />
+      <UpdateBar {...{ updatedAt, refreshing, error, canRefreshAt }} onRefresh={refresh} />
     </ServiceView>
   );
 };

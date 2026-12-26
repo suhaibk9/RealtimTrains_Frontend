@@ -8,7 +8,7 @@ import inputReducer from './utils/inputSlice';
 import { SAMPLE_BOARD, getSampleService } from './constants/sampleData';
 import { getDelay, formatTime, getUkDate } from './utils/format';
 import { getStation, searchStations } from './utils/stations';
-import { REFRESH_MS } from './utils/usePolling';
+import { COOLDOWN_MS, REFRESH_MS } from './utils/usePolling';
 
 jest.mock('axios');
 // Leaflet needs a real browser; the map is covered by checks in Chrome.
@@ -154,14 +154,6 @@ test('shows when the backend got the data, not when it was sent', async () => {
   expect(await screen.findByText(new RegExp(`Updated at ${time}`))).toBeInTheDocument();
 });
 
-test('credits Realtime Trains on every page', () => {
-  renderAt('/sample');
-  expect(screen.getByRole('link', { name: 'Realtime Trains' })).toHaveAttribute(
-    'href',
-    'https://www.realtimetrains.co.uk'
-  );
-});
-
 test('shows the next trains, by day, when none leave within the hour', async () => {
   const [service] = SAMPLE_BOARD.services;
   const locationDetail = {
@@ -178,4 +170,45 @@ test('shows the next trains, by day, when none leave within the hour', async () 
     screen.getByRole('heading', { name: 'Sunday, 27 December 2099' })
   ).toBeInTheDocument();
   expect(screen.getByText('Scheduled')).toBeInTheDocument();
+});
+
+test('counts down to the next update and limits manual refreshes', async () => {
+  jest.useFakeTimers();
+  axios.get.mockResolvedValue({ data: SAMPLE_BOARD });
+  renderAt('/search/YRK');
+  await act(async () => {});
+  const pass = (ms) => act(async () => jest.advanceTimersByTime(ms));
+  const button = () => screen.getByRole('button', { name: /^Refresh/ });
+
+  expect(screen.getByText('Next update in 120 seconds')).toBeInTheDocument();
+  expect(button()).toBeDisabled();
+  await pass(1000);
+  expect(screen.getByText('Next update in 119 seconds')).toBeInTheDocument();
+  expect(button()).toHaveTextContent('Refresh in 59s');
+  await pass(COOLDOWN_MS - 1000);
+  expect(screen.getByText('Next update in 60 seconds')).toBeInTheDocument();
+
+  expect(button()).toHaveTextContent('Refresh now');
+  await act(async () => fireEvent.click(button()));
+  expect(axios.get).toHaveBeenCalledTimes(2);
+  expect(axios.get.mock.calls[1][1].params).toEqual({ fresh: 1 });
+  expect(screen.getByText('Next update in 120 seconds')).toBeInTheDocument();
+  expect(button()).toBeDisabled();
+
+  await pass(REFRESH_MS);
+  expect(axios.get).toHaveBeenCalledTimes(3);
+  expect(axios.get.mock.calls[2][1].params).toBeUndefined();
+});
+
+test('shows no countdown on the sample board', () => {
+  renderAt('/sample');
+  expect(screen.queryByText(/Next update/)).toBeNull();
+});
+
+test('credits Realtime Trains on every page', () => {
+  renderAt('/sample');
+  expect(screen.getByRole('link', { name: 'Realtime Trains' })).toHaveAttribute(
+    'href',
+    'https://www.realtimetrains.co.uk'
+  );
 });

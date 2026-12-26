@@ -8,7 +8,7 @@ import { getStation } from '../utils/stations';
 import usePolling from '../utils/usePolling';
 
 const LiveBoard = ({ crs }) => {
-  const { data, error, loading, refreshing, slow, updatedAt, refresh } =
+  const { data, error, loading, refreshing, slow, updatedAt, canRefreshAt, refresh } =
     usePolling(getStationUrl(crs));
 
   if (loading) {
@@ -29,7 +29,7 @@ const LiveBoard = ({ crs }) => {
   return (
     <>
       <div className="mb-3">
-        <UpdateBar {...{ updatedAt, refreshing, error }} onRefresh={refresh} />
+        <UpdateBar {...{ updatedAt, refreshing, error, canRefreshAt }} onRefresh={refresh} />
       </div>
       {services.length > 0 && data.later && (
         <LaterDepartures services={services} />
