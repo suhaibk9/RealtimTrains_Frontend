@@ -1,8 +1,137 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import axios from 'axios';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { routes } from './App';
+import inputReducer from './utils/inputSlice';
+import { SAMPLE_BOARD, getSampleService } from './constants/sampleData';
+import { getDelay, formatTime, getUkDate } from './utils/format';
+import { getStation, searchStations } from './utils/stations';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+jest.mock('axios');
+// Leaflet needs a real browser; the map is covered by checks in Chrome.
+jest.mock('./components/RouteMap', () => ({ stops }) => (
+  <div>Map with {stops.length} stops</div>
+));
+
+const renderAt = (path) => {
+  window.scrollTo = jest.fn();
+  const store = configureStore({ reducer: { input: inputReducer } });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <Provider store={store}>
+      <RouterProvider router={router} />
+    </Provider>
+  );
+  return router;
+};
+
+beforeEach(() => axios.get.mockReset());
+afterEach(() => jest.useRealTimers());
+
+test('formats times and works out delays across midnight', () => {
+  expect(formatTime('0905')).toBe('09:05');
+  expect(formatTime(undefined)).toBe('');
+  expect(getDelay('1153', '1159')).toBe(6);
+  expect(getDelay('2358', '0004')).toBe(6);
+  expect(getDelay('0001', '2359')).toBe(-2);
+  expect(getUkDate(new Date('2026-07-01T23:30:00Z'))).toBe('2026-07-02');
+});
+
+test('finds stations by code, name and without apostrophes', () => {
+  expect(searchStations('kgx')[0].crs).toBe('KGX');
+  expect(searchStations("king's cross")[0].crs).toBe('KGX');
+  expect(searchStations('leeds')[0].crs).toBe('LDS');
+  expect(searchStations('zzzz')).toEqual([]);
+  expect(getStation('yrk').name).toBe('York');
+});
+
+test('goes from a search to the departure board', async () => {
+  axios.get.mockResolvedValue({ data: SAMPLE_BOARD });
+  const router = renderAt('/');
+  fireEvent.change(screen.getByLabelText('Station name or code'), {
+    target: { value: 'york' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Show departures' }));
+  expect(await screen.findAllByTestId('departure')).toHaveLength(3);
+  expect(router.state.location.pathname).toBe('/search/YRK');
+  expect(screen.getByText('Expected 11:59 (6 min late)')).toBeInTheDocument();
+  expect(screen.getByText('Cancelled')).toBeInTheDocument();
+});
+
+test('suggests stations from the first text entered', async () => {
+  axios.get.mockResolvedValue({ data: SAMPLE_BOARD });
+  const router = renderAt('/');
+  const input = screen.getByLabelText('Station name or code');
+  input.focus();
+  fireEvent.change(input, { target: { value: 'york' } });
+  fireEvent.click(await screen.findByRole('option', { name: /^York YRK|^YorkYRK/ }));
+  expect(await screen.findAllByTestId('departure')).toHaveLength(3);
+  expect(router.state.location.pathname).toBe('/search/YRK');
+});
+
+test('links to the date the train started on', async () => {
+  const [service] = SAMPLE_BOARD.services;
+  axios.get.mockResolvedValue({
+    data: { services: [{ ...service, runDate: '2026-12-25' }] },
+  });
+  renderAt('/search/YRK');
+  expect(await screen.findByTestId('departure')).toHaveAttribute(
+    'href',
+    '/service/SAMPLE1/2026/12/25'
+  );
+});
+
+test('handles a station with no trains', async () => {
+  axios.get.mockResolvedValue({ data: { services: null } });
+  renderAt('/search/YRK');
+  expect(await screen.findByText(/No departures are listed/)).toBeInTheDocument();
+});
+
+test('shows an error, then recovers on retry', async () => {
+  axios.get.mockRejectedValueOnce(new Error('500'));
+  axios.get.mockResolvedValueOnce({ data: SAMPLE_BOARD });
+  renderAt('/search/YRK');
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load departures'
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findAllByTestId('departure')).toHaveLength(3);
+});
+
+test('keeps the board on screen when a refresh fails', async () => {
+  jest.useFakeTimers();
+  axios.get.mockResolvedValueOnce({ data: SAMPLE_BOARD });
+  axios.get.mockRejectedValueOnce(new Error('500'));
+  renderAt('/search/YRK');
+  await act(async () => {});
+  await act(async () => jest.advanceTimersByTime(60000));
+  expect(axios.get).toHaveBeenCalledTimes(2);
+  expect(screen.getAllByTestId('departure')).toHaveLength(3);
+  expect(screen.getByText(/last refresh failed/)).toBeInTheDocument();
+});
+
+test('shows the stops and map of a train', async () => {
+  axios.get.mockResolvedValue({ data: getSampleService('SAMPLE1') });
+  renderAt('/service/SAMPLE1/2026/12/26');
+  expect(
+    await screen.findByRole('heading', {
+      name: 'London Kings Cross to Edinburgh Waverley',
+    })
+  ).toBeInTheDocument();
+  expect(screen.getByText('Approaching')).toBeInTheDocument();
+  expect(await screen.findByText('Map with 5 stops')).toBeInTheDocument();
+});
+
+test('explains an unknown station code without calling the API', () => {
+  renderAt('/search/ZZZ');
+  expect(screen.getByText('Station not found')).toBeInTheDocument();
+  expect(axios.get).not.toHaveBeenCalled();
+});
+
+test('labels sample data', () => {
+  renderAt('/sample');
+  expect(screen.getByText('Sample data.')).toBeInTheDocument();
+  expect(axios.get).not.toHaveBeenCalled();
 });

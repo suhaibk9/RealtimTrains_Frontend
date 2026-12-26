@@ -1,38 +1,42 @@
-import './App.css';
-
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+} from 'react-router-dom';
 import Home from './components/Home';
-import StationDetails from './components/StationDetails';
-import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import { SampleBoard, SampleService } from './components/Sample';
 import ServiceDetails from './components/ServiceDetails';
+import StationDetails from './components/StationDetails';
 import ErrorComponent from './customComponents/ErrorComponent';
-const App = () => {
-  const appRouter = createBrowserRouter([
-    {
-      path: '/',
-      element: (
-        <>
-          <Navbar />
-          <Outlet />
-        </>
-      ),
-      children: [
-        {
-          path: '/',
-          element: <Home />,
-        },
-        {
-          path: '/search/:stationCode',
-          element: <StationDetails />,
-        },
-        {
-          path: '/service/:serviceUid/:year/:month/:day',
-          element: <ServiceDetails />,
-        },
-      ],
-      errorElement: <ErrorComponent />,
-    },
-  ]);
-  return <RouterProvider router={appRouter} />;
-};
+
+export const routes = [
+  {
+    path: '/',
+    element: (
+      <>
+        <Navbar />
+        <Outlet />
+        <ScrollRestoration />
+      </>
+    ),
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/search/:stationCode', element: <StationDetails /> },
+      {
+        path: '/service/:serviceUid/:year/:month/:day',
+        element: <ServiceDetails />,
+      },
+      { path: '/sample', element: <SampleBoard /> },
+      { path: '/sample/:serviceUid', element: <SampleService /> },
+    ],
+    errorElement: <ErrorComponent />,
+  },
+];
+
+const appRouter = createBrowserRouter(routes);
+
+const App = () => <RouterProvider router={appRouter} />;
+
 export default App;

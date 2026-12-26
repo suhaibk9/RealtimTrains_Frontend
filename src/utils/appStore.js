@@ -1,16 +1,35 @@
 import { configureStore } from '@reduxjs/toolkit';
-import stationReducer from './stationSlice';
 import inputReducer from './inputSlice';
-import navbarReducer from './navbarSlice';
-import mapReducer from './mapSlice';
-import detailReducer from './detailsSlice';
+
+const RECENT_KEY = 'trainradar-recent';
+
+const loadRecent = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(saved) && saved.every((s) => s?.name && s?.crs)
+      ? saved
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 const appStore = configureStore({
   reducer: {
     input: inputReducer,
-    station: stationReducer,
-    navbar: navbarReducer,
-    map: mapReducer,
-    details: detailReducer
   },
+  preloadedState: { input: { recentlySelected: loadRecent() } },
 });
+
+appStore.subscribe(() => {
+  try {
+    localStorage.setItem(
+      RECENT_KEY,
+      JSON.stringify(appStore.getState().input.recentlySelected)
+    );
+  } catch {
+    // Storage is blocked. Recent stations still work until the tab closes.
+  }
+});
+
 export default appStore;

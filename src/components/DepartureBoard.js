@@ -1,0 +1,81 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  formatTime,
+  getDelay,
+  getUkDate,
+  joinPlaces,
+} from '../utils/format';
+
+const getStatus = ({
+  displayAs,
+  gbttBookedDeparture: booked,
+  realtimeDeparture: realtime,
+}) => {
+  if (displayAs === 'CANCELLED_CALL') {
+    return { text: 'Cancelled', className: 'text-red-700' };
+  }
+  if (!realtime) return { text: 'No live report', className: 'text-slate-600' };
+  const delay = getDelay(booked, realtime);
+  return delay > 0
+    ? {
+        text: `Expected ${formatTime(realtime)} (${delay} min late)`,
+        className: 'text-amber-800',
+      }
+    : { text: 'On time', className: 'text-green-800' };
+};
+
+const Departure = ({ service, linkBase }) => {
+  const detail = service.locationDetail;
+  const cancelled = detail.displayAs === 'CANCELLED_CALL';
+  const status = getStatus(detail);
+  // A train that left before midnight keeps the date it started on.
+  const date = (service.runDate || getUkDate()).replace(/-/g, '/');
+  const to = linkBase
+    ? `${linkBase}/${service.serviceUid}`
+    : `/service/${service.serviceUid}/${date}`;
+
+  return (
+    <li>
+      <Link to={to} className="departure" data-testid="departure">
+        <span
+          className={`text-xl font-bold tabular-nums ${
+            cancelled ? 'text-slate-500 line-through' : 'text-blue-900'
+          }`}
+        >
+          {formatTime(detail.gbttBookedDeparture || detail.realtimeDeparture) ||
+            '--:--'}
+        </span>
+        <span className="min-w-0">
+          <span className="block font-bold">{joinPlaces(detail.destination)}</span>
+          <span className={`block text-sm font-semibold ${status.className}`}>
+            {status.text}
+          </span>
+          <span className="block text-sm text-slate-600">{service.atocName}</span>
+        </span>
+        <span className="text-right text-sm">
+          {!cancelled && (
+            <>
+              <span className="block text-slate-600">Platform</span>
+              <span className="text-lg font-bold">{detail.platform || 'TBC'}</span>
+            </>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+};
+
+const DepartureBoard = ({ services, linkBase }) => (
+  <ul className="panel divide-y divide-slate-200 overflow-hidden">
+    {services.map((service) => (
+      <Departure
+        key={`${service.serviceUid}-${service.runDate || ''}`}
+        service={service}
+        linkBase={linkBase}
+      />
+    ))}
+  </ul>
+);
+
+export default DepartureBoard;

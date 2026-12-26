@@ -3,212 +3,83 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
-  }
-  
   body {
-    @apply text-gray-800 antialiased;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-blue-50 text-slate-900 antialiased;
   }
-  
-  * {
-    box-sizing: border-box;
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-blue-700;
+  }
+
+  header :focus-visible {
+    @apply outline-white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* Mobile Navigation */
-  .mobile-menu-btn {
-    @apply flex flex-col justify-center items-center w-10 h-10 gap-1.5 cursor-pointer md:hidden;
+  .page {
+    @apply mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10;
   }
-  
-  .mobile-menu-btn span {
-    @apply block w-6 h-0.5 bg-white transition-all duration-300;
-  }
-  
-  .mobile-menu-btn.active span:first-child {
-    @apply rotate-45 translate-y-2;
-  }
-  
-  .mobile-menu-btn.active span:nth-child(2) {
-    @apply opacity-0;
-  }
-  
-  .mobile-menu-btn.active span:last-child {
-    @apply -rotate-45 -translate-y-2;
-  }
-  
-  .mobile-menu-overlay {
-    @apply fixed inset-0 bg-black/50 z-40 md:hidden;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s, visibility 0.3s;
-  }
-  
-  .mobile-menu-overlay.active {
-    opacity: 1;
-    visibility: visible;
-  }
-  
-  .mobile-menu {
-    @apply fixed top-14 left-0 right-0 bg-blue-600 z-50 md:hidden;
-    transform: translateY(-100%);
-    transition: transform 0.3s ease-in-out;
-  }
-  
-  .mobile-menu.active {
-    transform: translateY(0);
-  }
-  
-  /* Touch-friendly buttons */
-  .btn-touch {
-    @apply min-h-[44px] min-w-[44px] px-4 py-2 flex items-center justify-center;
-  }
-  
-  /* Responsive Card */
-  .card-responsive {
-    @apply rounded-lg shadow-md p-3 sm:p-4 md:p-6;
-    background: linear-gradient(to right, #ffffff, #f7f7f7);
-  }
-  
-  /* Service Table - Desktop Grid Header */
-  .service-header {
-    @apply hidden md:grid md:grid-cols-8 gap-2 p-2 bg-gray-100 rounded-t-lg font-semibold text-xs lg:text-sm;
-  }
-  
-  /* Service Table - Row for Desktop */
-  .service-row-desktop {
-    @apply hidden md:grid md:grid-cols-8 gap-2 p-2 border-b border-gray-200 text-xs lg:text-sm;
-  }
-  
-  /* Service Card - Mobile */
-  .service-card-mobile {
-    @apply md:hidden p-3 mb-2 rounded-lg bg-white border border-gray-200 shadow-sm;
-  }
-  
-  .service-card-mobile .station-name {
-    @apply font-semibold text-base text-gray-900 mb-2;
-  }
-  
-  .service-card-mobile .detail-row {
-    @apply flex justify-between py-1 text-sm;
-  }
-  
-  .service-card-mobile .detail-label {
-    @apply text-gray-500;
-  }
-  
-  .service-card-mobile .detail-value {
-    @apply font-medium text-gray-800;
-  }
-  
-  /* Train Card */
-  .train-card {
-    @apply rounded-lg p-3 sm:p-4 mb-2 cursor-pointer transition-colors duration-200;
-  }
-  
-  .train-card-normal {
-    @apply bg-blue-50 hover:bg-blue-100;
-  }
-  
-  .train-card-cancelled {
-    @apply bg-red-100 hover:bg-red-200;
-  }
-  
-  /* Responsive Container */
-  .container-responsive {
-    @apply w-full px-3 sm:px-4 md:px-6 lg:px-8 mx-auto max-w-7xl;
-  }
-  
-  /* Map Container */
-  .map-container {
-    @apply w-full h-64 sm:h-80 md:h-96 lg:h-[500px] relative rounded-lg overflow-hidden;
-  }
-  
-  /* Countdown Badge */
-  .countdown-badge {
-    @apply hidden sm:block text-xs sm:text-sm bg-blue-700/50 px-2 py-1 rounded;
-  }
-}
 
-@layer utilities {
-  /* Hide on mobile, show on desktop */
-  .show-desktop {
-    @apply hidden md:block;
+  .page-columns {
+    @apply flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-12;
   }
-  
-  /* Show on mobile, hide on desktop */
-  .show-mobile {
-    @apply block md:hidden;
+
+  .page-aside {
+    @apply w-full flex-shrink-0 lg:w-80;
   }
-  
-  /* Responsive text */
-  .text-responsive-sm {
-    @apply text-xs sm:text-sm;
+
+  .page-title {
+    @apply text-2xl font-extrabold tracking-tight text-blue-900 sm:text-3xl;
   }
-  
-  .text-responsive-base {
-    @apply text-sm sm:text-base;
+
+  .panel {
+    @apply rounded-xl border border-blue-200 bg-white;
   }
-  
-  .text-responsive-lg {
-    @apply text-base sm:text-lg md:text-xl;
+
+  .notice {
+    @apply mb-4 rounded-lg bg-amber-100 px-4 py-3 text-sm leading-relaxed text-slate-900;
   }
-  
-  .text-responsive-xl {
-    @apply text-lg sm:text-xl md:text-2xl;
+
+  .nav-link {
+    @apply flex min-h-[56px] items-center px-2 font-semibold underline-offset-4 hover:underline;
   }
-  
-  .text-responsive-2xl {
-    @apply text-xl sm:text-2xl md:text-3xl lg:text-4xl;
+
+  .btn-primary {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-lg bg-blue-800 px-6 font-semibold text-white transition-colors hover:bg-blue-900;
   }
-  
-  /* Responsive spacing */
-  .p-responsive {
-    @apply p-3 sm:p-4 md:p-6 lg:p-8;
+
+  .btn-secondary {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-lg border border-blue-800 bg-white px-6 font-semibold text-blue-800 transition-colors hover:bg-blue-50;
   }
-  
-  .py-responsive {
-    @apply py-3 sm:py-4 md:py-6;
+
+  .text-button {
+    @apply min-h-[44px] font-semibold text-blue-800 underline-offset-4 hover:underline disabled:text-slate-600 disabled:no-underline;
   }
-  
-  .px-responsive {
-    @apply px-3 sm:px-4 md:px-6;
+
+  .chip {
+    @apply inline-flex min-h-[40px] items-center rounded-full border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-900 transition-colors hover:border-blue-700;
   }
-  
-  .gap-responsive {
-    @apply gap-2 sm:gap-3 md:gap-4;
+
+  .station-link {
+    @apply flex h-full min-h-[52px] items-center rounded-lg border border-blue-200 bg-white px-4 py-2 font-semibold text-blue-900 transition-colors hover:border-blue-700;
   }
-  
-  /* Touch target helper */
-  .touch-target {
-    @apply min-h-[44px] min-w-[44px];
+
+  .departure {
+    @apply grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors hover:bg-blue-50 focus-visible:-outline-offset-2 sm:gap-5 sm:px-6;
   }
-  
-  /* Line clamp */
-  .line-clamp-1 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-  }
-  
-  .line-clamp-2 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  
-  /* Safe area padding for notched devices */
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  
-  .pt-safe {
-    padding-top: env(safe-area-inset-top);
+
+  .table-cell-pad {
+    @apply px-2 py-3 first:pl-4 last:pr-4 sm:px-4;
   }
 }
