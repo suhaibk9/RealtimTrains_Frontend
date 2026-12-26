@@ -135,3 +135,12 @@ test('labels sample data', () => {
   expect(screen.getByText('Sample data.')).toBeInTheDocument();
   expect(axios.get).not.toHaveBeenCalled();
 });
+
+test('links to the sample board from the home page only', async () => {
+  axios.get.mockResolvedValue({ data: SAMPLE_BOARD });
+  const router = renderAt('/');
+  expect(screen.getByRole('link', { name: 'Sample board' })).toBeInTheDocument();
+  await act(() => router.navigate('/search/YRK'));
+  expect(await screen.findAllByTestId('departure')).toHaveLength(3);
+  expect(screen.queryByRole('link', { name: 'Sample board' })).toBeNull();
+});

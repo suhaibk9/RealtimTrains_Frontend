@@ -19,8 +19,8 @@ export const LoadError = ({ what, onRetry, showSample = true }) => (
   <div role="alert" className="panel p-6 text-center sm:p-10">
     <h2 className="text-xl font-bold">Could not load {what}</h2>
     <p className="mx-auto mt-2 max-w-md text-slate-600">
-      The live train server did not return any data. Try again in a minute
-      {showSample && ', or look at an example with sample data'}.
+      Live train data is not available right now.
+      {showSample && ' You can look at an example with sample data instead.'}
     </p>
     <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
       <button type="button" className="btn-primary" onClick={onRetry}>
