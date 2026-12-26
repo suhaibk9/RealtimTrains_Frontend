@@ -27,7 +27,7 @@ const Time = ({ booked, realtime, actual }) => {
         {formatTime(booked || realtime)}
       </span>
       <span
-        className={`block whitespace-nowrap text-xs font-medium ${
+        className={`block text-xs font-medium sm:whitespace-nowrap ${
           delay > 0 ? 'text-amber-800' : 'text-green-800'
         }`}
       >
@@ -115,7 +115,7 @@ const ServiceView = ({ service, subtitle, back, children }) => {
 
       <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="panel min-w-0 flex-1 overflow-hidden">
-          <table className="w-full">
+          <table className="w-full text-sm min-[360px]:text-base">
             <caption className="sr-only">Stops, times and platforms</caption>
             <thead className="bg-slate-100 text-left text-sm text-slate-700">
               <tr>

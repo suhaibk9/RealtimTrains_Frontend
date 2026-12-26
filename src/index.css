@@ -80,6 +80,6 @@
   }
 
   .table-cell-pad {
-    @apply px-2 py-3 first:pl-4 last:pr-4 sm:px-4;
+    @apply px-1 py-3 first:pl-3 last:pr-3 min-[360px]:px-2 min-[360px]:first:pl-4 min-[360px]:last:pr-4 sm:px-4;
   }
 }
