@@ -153,3 +153,11 @@ test('shows when the backend got the data, not when it was sent', async () => {
   const time = new Date(fetchedAt).toLocaleTimeString('en-GB');
   expect(await screen.findByText(new RegExp(`Updated at ${time}`))).toBeInTheDocument();
 });
+
+test('credits Realtime Trains on every page', () => {
+  renderAt('/sample');
+  expect(screen.getByRole('link', { name: 'Realtime Trains' })).toHaveAttribute(
+    'href',
+    'https://www.realtimetrains.co.uk'
+  );
+});

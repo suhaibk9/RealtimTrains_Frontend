@@ -4,6 +4,7 @@ import {
   RouterProvider,
   ScrollRestoration,
 } from 'react-router-dom';
+import Footer from './components/Footer';
 import Home from './components/Home';
 import Navbar from './components/Navbar';
 import { SampleBoard, SampleService } from './components/Sample';
@@ -18,6 +19,7 @@ export const routes = [
       <>
         <Navbar />
         <Outlet />
+        <Footer />
         <ScrollRestoration />
       </>
     ),
