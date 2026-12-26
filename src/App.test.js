@@ -161,3 +161,21 @@ test('credits Realtime Trains on every page', () => {
     'https://www.realtimetrains.co.uk'
   );
 });
+
+test('shows the next trains, by day, when none leave within the hour', async () => {
+  const [service] = SAMPLE_BOARD.services;
+  const locationDetail = {
+    ...service.locationDetail,
+    realtimeDeparture: undefined,
+    departureDate: '2099-12-27',
+  };
+  axios.get.mockResolvedValue({
+    data: { later: true, services: [{ ...service, locationDetail }] },
+  });
+  renderAt('/search/YRK');
+  expect(await screen.findByText(/These are the next trains/)).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'Sunday, 27 December 2099' })
+  ).toBeInTheDocument();
+  expect(screen.getByText('Scheduled')).toBeInTheDocument();
+});

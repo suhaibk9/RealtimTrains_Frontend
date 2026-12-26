@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  formatDate,
   formatTime,
   getDelay,
   getUkDate,
@@ -15,7 +16,7 @@ const getStatus = ({
   if (displayAs === 'CANCELLED_CALL') {
     return { text: 'Cancelled', className: 'text-red-700' };
   }
-  if (!realtime) return { text: 'No live report', className: 'text-slate-600' };
+  if (!realtime) return { text: 'Scheduled', className: 'text-slate-600' };
   const delay = getDelay(booked, realtime);
   return delay > 0
     ? {
@@ -63,6 +64,31 @@ const Departure = ({ service, linkBase }) => {
         </span>
       </Link>
     </li>
+  );
+};
+
+// Trains more than an hour away, with a heading for each day.
+export const LaterDepartures = ({ services }) => {
+  const days = new Map();
+  services.forEach((service) => {
+    const day = service.locationDetail.departureDate || getUkDate();
+    days.set(day, [...(days.get(day) || []), service]);
+  });
+
+  return (
+    <>
+      <p className="notice">
+        Nothing leaves in the next hour. These are the next trains.
+      </p>
+      {[...days].map(([day, trains]) => (
+        <section key={day} className="mt-4">
+          <h2 className="mb-2 text-lg font-bold">
+            {day === getUkDate() ? 'Later today' : formatDate(...day.split('-'))}
+          </h2>
+          <DepartureBoard services={trains} />
+        </section>
+      ))}
+    </>
   );
 };
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import DepartureBoard from './DepartureBoard';
+import DepartureBoard, { LaterDepartures } from './DepartureBoard';
 import SearchTrains from './SearchTrains';
 import { LoadError, Skeleton, SlowNotice, UpdateBar } from '../customComponents/Status';
 import { getStationUrl } from '../utils/api';
@@ -31,11 +31,16 @@ const LiveBoard = ({ crs }) => {
       <div className="mb-3">
         <UpdateBar {...{ updatedAt, refreshing, error }} onRefresh={refresh} />
       </div>
-      {services.length > 0 ? (
+      {services.length > 0 && data.later && (
+        <LaterDepartures services={services} />
+      )}
+      {services.length > 0 && !data.later && (
         <DepartureBoard services={services} />
-      ) : (
+      )}
+      {services.length === 0 && (
         <p className="panel p-8 text-center text-slate-700">
-          No departures are listed for this station in the next hour.
+          No departures are listed for this station in the next{' '}
+          {data.later === false ? 'two days' : 'hour'}.
         </p>
       )}
     </>
