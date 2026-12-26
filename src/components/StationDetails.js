@@ -35,7 +35,7 @@ const LiveBoard = ({ crs }) => {
         <DepartureBoard services={services} />
       ) : (
         <p className="panel p-8 text-center text-slate-700">
-          No departures are listed for this station right now.
+          No departures are listed for this station in the next hour.
         </p>
       )}
     </>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 
-export const REFRESH_MS = 60000;
+export const REFRESH_MS = 120000;
 const SLOW_AFTER_MS = 5000;
 const TIMEOUT_MS = 90000;
 
@@ -14,7 +14,11 @@ const INITIAL = {
   updatedAt: null,
 };
 
-// Loads a URL and refreshes it every minute. A failed refresh keeps the last
+// The backend shares answers between visitors and says when it got them.
+const getUpdatedAt = ({ fetchedAt }) =>
+  fetchedAt ? new Date(fetchedAt) : new Date();
+
+// Loads a URL and refreshes it every two minutes. A failed refresh keeps the last
 // good data on screen and sets `error`, so callers can show both.
 const usePolling = (url) => {
   const [state, setState] = useState(INITIAL);
@@ -43,7 +47,7 @@ const usePolling = (url) => {
         const { data } = await axios.get(url, { signal, timeout: TIMEOUT_MS });
         if (signal.aborted) return;
         if (!data || typeof data !== 'object') throw new Error('Bad response');
-        setState({ ...INITIAL, data, loading: false, updatedAt: new Date() });
+        setState({ ...INITIAL, data, loading: false, updatedAt: getUpdatedAt(data) });
       } catch (error) {
         if (signal.aborted) return;
         setState((current) => ({

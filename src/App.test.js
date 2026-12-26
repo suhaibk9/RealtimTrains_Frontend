@@ -8,6 +8,7 @@ import inputReducer from './utils/inputSlice';
 import { SAMPLE_BOARD, getSampleService } from './constants/sampleData';
 import { getDelay, formatTime, getUkDate } from './utils/format';
 import { getStation, searchStations } from './utils/stations';
+import { REFRESH_MS } from './utils/usePolling';
 
 jest.mock('axios');
 // Leaflet needs a real browser; the map is covered by checks in Chrome.
@@ -106,7 +107,7 @@ test('keeps the board on screen when a refresh fails', async () => {
   axios.get.mockRejectedValueOnce(new Error('500'));
   renderAt('/search/YRK');
   await act(async () => {});
-  await act(async () => jest.advanceTimersByTime(60000));
+  await act(async () => jest.advanceTimersByTime(REFRESH_MS));
   expect(axios.get).toHaveBeenCalledTimes(2);
   expect(screen.getAllByTestId('departure')).toHaveLength(3);
   expect(screen.getByText(/last refresh failed/)).toBeInTheDocument();
@@ -143,4 +144,12 @@ test('links to the sample board from the home page only', async () => {
   await act(() => router.navigate('/search/YRK'));
   expect(await screen.findAllByTestId('departure')).toHaveLength(3);
   expect(screen.queryByRole('link', { name: 'Sample board' })).toBeNull();
+});
+
+test('shows when the backend got the data, not when it was sent', async () => {
+  const fetchedAt = '2026-12-26T09:41:07.000Z';
+  axios.get.mockResolvedValue({ data: { ...SAMPLE_BOARD, fetchedAt } });
+  renderAt('/search/YRK');
+  const time = new Date(fetchedAt).toLocaleTimeString('en-GB');
+  expect(await screen.findByText(new RegExp(`Updated at ${time}`))).toBeInTheDocument();
 });

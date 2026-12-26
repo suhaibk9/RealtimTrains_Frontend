@@ -7,7 +7,7 @@ Live UK train departures, built with React. Pick a station to see its departures
 ## Features
 
 - Search all 2,622 stations in the bundled list by name or three-letter code
-- Departure board and train pages that refresh every minute, without hiding the data already on screen
+- Departure board and train pages that refresh every two minutes, without hiding the data already on screen
 - Route map drawn from bundled station coordinates
 - Recently viewed stations, saved in the browser
 - A clearly labelled sample board at `/sample`, for when the live data is unavailable

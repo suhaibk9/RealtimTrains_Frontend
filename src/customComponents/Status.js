@@ -55,7 +55,7 @@ export const UpdateBar = ({ updatedAt, refreshing, error, onRefresh }) => (
           {updatedAt.toLocaleTimeString('en-GB')}.
         </span>
       ) : (
-        <>Updated at {updatedAt.toLocaleTimeString('en-GB')}, refreshes every minute</>
+        <>Updated at {updatedAt.toLocaleTimeString('en-GB')}, refreshes every 2 minutes</>
       )}
     </p>
     <button
