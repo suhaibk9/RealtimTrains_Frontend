@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   formatDate,
   formatTime,
@@ -27,6 +27,7 @@ const getStatus = ({
 };
 
 const Departure = ({ service, linkBase }) => {
+  const { stationCode } = useParams();
   const detail = service.locationDetail;
   const cancelled = detail.displayAs === 'CANCELLED_CALL';
   const status = getStatus(detail);
@@ -38,7 +39,12 @@ const Departure = ({ service, linkBase }) => {
 
   return (
     <li>
-      <Link to={to} className="departure" data-testid="departure">
+      <Link
+        to={to}
+        state={{ fromStation: stationCode }}
+        className="departure"
+        data-testid="departure"
+      >
         <span
           className={`text-xl font-bold tabular-nums ${
             cancelled ? 'text-slate-500 line-through' : 'text-blue-900'

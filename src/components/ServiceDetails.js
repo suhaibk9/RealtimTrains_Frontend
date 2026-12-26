@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import ServiceView from './ServiceView';
+import { BackToBoard } from '../customComponents/BackLink';
 import { LoadError, Skeleton, SlowNotice, UpdateBar } from '../customComponents/Status';
 import { getServiceUrl } from '../utils/api';
 import { formatDate } from '../utils/format';
@@ -14,6 +15,7 @@ const ServiceDetails = () => {
   if (loading) {
     return (
       <main className="page">
+        <BackToBoard />
         {slow && <SlowNotice />}
         <Skeleton label="Loading train" />
       </main>
@@ -23,13 +25,18 @@ const ServiceDetails = () => {
   if (!data?.locations?.length) {
     return (
       <main className="page">
+        <BackToBoard />
         <LoadError what="this train" onRetry={refresh} />
       </main>
     );
   }
 
   return (
-    <ServiceView service={data} subtitle={formatDate(year, month, day)}>
+    <ServiceView
+      service={data}
+      subtitle={formatDate(year, month, day)}
+      back={<BackToBoard />}
+    >
       <UpdateBar {...{ updatedAt, refreshing, error, canRefreshAt }} onRefresh={refresh} />
     </ServiceView>
   );

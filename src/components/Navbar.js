@@ -8,7 +8,7 @@ const NextUpdate = () => {
   if (!at && !updating) return null;
 
   return (
-    <p role="timer" className="text-sm font-medium tabular-nums">
+    <p role="timer" className="whitespace-nowrap text-xs font-medium tabular-nums min-[360px]:text-sm">
       {updating || seconds === 0
         ? 'Updating…'
         : `Next update in ${seconds} second${seconds === 1 ? '' : 's'}`}
@@ -23,7 +23,7 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-[1100] bg-blue-800 text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="nav-link -ml-2 text-lg font-bold">
+        <Link to="/" className="nav-link -ml-2 whitespace-nowrap text-lg font-bold">
           Train Radar
         </Link>
         {pathname === '/' ? (

@@ -212,3 +212,27 @@ test('credits Realtime Trains on every page', () => {
     'https://www.realtimetrains.co.uk'
   );
 });
+
+test('goes back from a train to the board it was opened from', async () => {
+  axios.get.mockImplementation((url) =>
+    Promise.resolve({
+      data: url.includes('/search/') ? SAMPLE_BOARD : getSampleService('SAMPLE1'),
+    })
+  );
+  const router = renderAt('/search/KGX');
+  fireEvent.click((await screen.findAllByTestId('departure'))[0]);
+  const back = await screen.findByRole('link', {
+    name: 'Back to London Kings Cross departures',
+  });
+  expect(back).toHaveAttribute('href', '/search/KGX');
+  await act(async () => fireEvent.click(back));
+  expect(router.state.location.pathname).toBe('/search/KGX');
+  expect(router.state.historyAction).toBe('POP');
+});
+
+test('offers the home page on a train opened from a shared link', async () => {
+  axios.get.mockRejectedValue(new Error('500'));
+  renderAt('/service/SAMPLE1/2026/12/26');
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Find a station' })).toHaveAttribute('href', '/');
+});

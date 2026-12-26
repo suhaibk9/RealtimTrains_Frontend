@@ -92,7 +92,7 @@ const Stop = ({ location }) => {
   );
 };
 
-const ServiceView = ({ service, subtitle, children }) => {
+const ServiceView = ({ service, subtitle, back, children }) => {
   const locations = useMemo(() => service.locations || [], [service]);
   const mapStops = useMemo(
     () => locations.map(({ crs }) => getStation(crs)).filter(Boolean),
@@ -102,6 +102,7 @@ const ServiceView = ({ service, subtitle, children }) => {
 
   return (
     <main className="page">
+      {back}
       <h1 className="page-title">
         {joinPlaces(service.origin)} to {joinPlaces(service.destination)}
       </h1>

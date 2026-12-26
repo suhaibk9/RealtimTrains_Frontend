@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import DepartureBoard from './DepartureBoard';
 import ServiceView from './ServiceView';
+import BackLink from '../customComponents/BackLink';
 import { SampleNotice } from '../customComponents/Status';
 import { SAMPLE_BOARD, getSampleService } from '../constants/sampleData';
 
@@ -23,11 +24,11 @@ export const SampleService = () => {
   if (!service) return <SampleBoard />;
 
   return (
-    <ServiceView service={service}>
+    <ServiceView
+      service={service}
+      back={<BackLink to="/sample">Back to the sample board</BackLink>}
+    >
       <SampleNotice />
-      <Link to="/sample" className="text-button inline-flex items-center">
-        ← Back to the sample board
-      </Link>
     </ServiceView>
   );
 };
