@@ -460,12 +460,6 @@
   filter: grayscale(1) contrast(0.9) brightness(1.08);
 }
 
-/* Lets one finger scroll the page past the map. See TouchScroll in RouteMap. */
-.route-map .leaflet-container.leaflet-touch-drag,
-.route-map .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
-  touch-action: pan-x pan-y;
-}
-
 .route-map .leaflet-container {
   font-family: inherit;
 }

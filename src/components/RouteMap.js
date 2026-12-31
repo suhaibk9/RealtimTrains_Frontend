@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import 'leaflet/dist/leaflet.css';
 import {
   CircleMarker,
@@ -6,26 +6,7 @@ import {
   Polyline,
   TileLayer,
   Tooltip,
-  useMap,
 } from 'react-leaflet';
-
-/**
- * One finger scrolls the page past the map and two fingers move the map. A
- * mouse still drags it.
- */
-const TouchScroll = () => {
-  const map = useMap();
-  useEffect(() => {
-    const box = map.getContainer();
-    const handleDown = ({ pointerType }) => {
-      if (pointerType === 'touch') map.dragging.disable();
-      else map.dragging.enable();
-    };
-    box.addEventListener('pointerdown', handleDown, true);
-    return () => box.removeEventListener('pointerdown', handleDown, true);
-  }, [map]);
-  return null;
-};
 
 const RouteMap = ({ stops }) => {
   const positions = stops.map(({ lat, lon }) => [lat, lon]);
@@ -40,7 +21,6 @@ const RouteMap = ({ stops }) => {
       scrollWheelZoom={false}
       className="h-80 w-full sm:h-[28rem] lg:h-[min(70vh,44rem)]"
     >
-      <TouchScroll />
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
