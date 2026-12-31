@@ -17,13 +17,13 @@ export const SampleNotice = () => (
 );
 
 export const LoadError = ({ what, onRetry, showSample = true }) => (
-  <div role="alert" className="panel p-6 text-center sm:p-10">
-    <h2 className="text-xl font-bold">Could not load {what}</h2>
-    <p className="mx-auto mt-2 max-w-md text-slate-600">
+  <div role="alert" className="panel p-6 sm:p-10">
+    <h2 className="section-title">Could not load {what}</h2>
+    <p className="mt-3 max-w-md text-soft">
       Live train data is not available right now.
       {showSample && ' You can look at an example with sample data instead.'}
     </p>
-    <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
       <button type="button" className="btn-primary" onClick={onRetry}>
         Try again
       </button>
@@ -42,7 +42,7 @@ export const Skeleton = ({ label, rows = 6 }) => (
       {label}
     </p>
     {Array.from({ length: rows }).map((_, index) => (
-      <div key={index} className="mb-2 h-20 animate-pulse rounded-lg bg-blue-100" />
+      <div key={index} className="skeleton-row" />
     ))}
   </div>
 );
@@ -66,10 +66,10 @@ const RefreshButton = ({ canRefreshAt, refreshing, onRefresh }) => {
 };
 
 export const UpdateBar = ({ updatedAt, error, ...button }) => (
-  <div className="flex flex-wrap items-center gap-x-4 text-sm text-slate-600">
+  <div className="flex flex-wrap items-center gap-x-4 text-soft">
     <p role="status">
       {error ? (
-        <span className="font-semibold text-red-700">
+        <span className="font-semibold text-stop">
           The last refresh failed. Showing trains from{' '}
           {updatedAt.toLocaleTimeString('en-GB')}.
         </span>

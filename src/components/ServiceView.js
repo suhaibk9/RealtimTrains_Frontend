@@ -13,7 +13,7 @@ const LIVE_POSITION = {
 };
 
 const Time = ({ booked, realtime, actual }) => {
-  if (!booked && !realtime) return <span className="text-slate-500">–</span>;
+  if (!booked && !realtime) return <span className="text-soft">–</span>;
   const delay = getDelay(booked, realtime);
   let note = '';
   if (realtime && delay > 0) {
@@ -27,8 +27,8 @@ const Time = ({ booked, realtime, actual }) => {
         {formatTime(booked || realtime)}
       </span>
       <span
-        className={`block text-xs font-medium sm:whitespace-nowrap ${
-          delay > 0 ? 'text-amber-800' : 'text-green-800'
+        className={`block text-sm font-medium sm:whitespace-nowrap ${
+          delay > 0 ? 'text-late' : 'text-go'
         }`}
       >
         {note}
@@ -46,24 +46,28 @@ const Stop = ({ location }) => {
   );
 
   return (
-    <tr className="border-t border-slate-200 align-top">
-      <th scope="row" className="table-cell-pad text-left font-semibold">
-        <span className={cancelled ? 'text-slate-500 line-through' : ''}>
+    <tr
+      className={`stop align-top ${cancelled ? 'is-cancelled' : ''} ${
+        position && !cancelled ? 'is-here' : ''
+      }`}
+    >
+      <th scope="row" className="stop-name font-bold">
+        <span className={cancelled ? 'text-soft line-through' : ''}>
           {location.description}
         </span>
         {position && !cancelled && (
-          <span className="mt-1 block w-fit rounded bg-blue-800 px-2 py-0.5 text-xs text-white">
+          <span className="mt-1 block w-fit bg-signal px-2 py-0.5 text-sm">
             {position}
           </span>
         )}
         {cancelled && (
-          <span className="block text-sm text-red-700">Cancelled</span>
+          <span className="block font-semibold text-stop">Cancelled</span>
         )}
         {!cancelled && delay > 0 && (
-          <span className="block text-sm text-amber-800">{delay} min late</span>
+          <span className="block font-semibold text-late">{delay} min late</span>
         )}
       </th>
-      <td className="table-cell-pad">
+      <td className="stop-cell">
         {cancelled ? (
           formatTime(location.gbttBookedArrival) || '–'
         ) : (
@@ -74,7 +78,7 @@ const Stop = ({ location }) => {
           />
         )}
       </td>
-      <td className="table-cell-pad">
+      <td className="stop-cell">
         {cancelled ? (
           formatTime(location.gbttBookedDeparture) || '–'
         ) : (
@@ -85,7 +89,7 @@ const Stop = ({ location }) => {
           />
         )}
       </td>
-      <td className="table-cell-pad text-center font-semibold">
+      <td className="stop-cell text-center text-lg font-extrabold">
         {(!cancelled && location.platform) || '–'}
       </td>
     </tr>
@@ -106,23 +110,23 @@ const ServiceView = ({ service, subtitle, back, children }) => {
       <h1 className="page-title">
         {joinPlaces(service.origin)} to {joinPlaces(service.destination)}
       </h1>
-      <p className="mb-3 mt-1 text-slate-600">
+      <p className="mb-4 mt-3 text-lg text-soft">
         {[service.atocName, service.trainIdentity, subtitle]
           .filter(Boolean)
           .join(' · ')}
       </p>
       {children}
 
-      <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="panel min-w-0 flex-1 overflow-hidden">
-          <table className="w-full text-sm min-[360px]:text-base">
+      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="min-w-0">
+          <table className="w-full">
             <caption className="sr-only">Stops, times and platforms</caption>
-            <thead className="bg-slate-100 text-left text-sm text-slate-700">
+            <thead className="border-b-[3px] border-ink text-left">
               <tr>
-                <th scope="col" className="table-cell-pad">Station</th>
-                <th scope="col" className="table-cell-pad">Arrives</th>
-                <th scope="col" className="table-cell-pad">Departs</th>
-                <th scope="col" className="table-cell-pad text-center">
+                <th scope="col" className="stop-cell">Station</th>
+                <th scope="col" className="stop-cell">Arrives</th>
+                <th scope="col" className="stop-cell">Departs</th>
+                <th scope="col" className="stop-cell text-center">
                   <abbr title="Platform" className="no-underline">Plat.</abbr>
                 </th>
               </tr>
@@ -135,20 +139,20 @@ const ServiceView = ({ service, subtitle, back, children }) => {
           </table>
         </div>
 
-        <section className="panel min-w-0 flex-1 overflow-hidden" aria-label="Route map">
+        <section className="route-map min-w-0 lg:sticky lg:top-20 lg:self-start" aria-label="Route map">
           {mapStops.length > 0 ? (
             <Suspense
-              fallback={<div className="h-72 animate-pulse bg-blue-100 sm:h-96" />}
+              fallback={<div className="skeleton-row !h-80" />}
             >
               <RouteMap stops={mapStops} />
             </Suspense>
           ) : (
-            <p className="p-8 text-center text-slate-700">
+            <p className="panel p-8">
               There is no map for this route.
             </p>
           )}
           {mapStops.length > 0 && missing > 0 && (
-            <p className="p-3 text-sm text-slate-600">
+            <p className="pt-3 text-soft">
               {missing} {missing === 1 ? 'stop is' : 'stops are'} not shown on
               the map.
             </p>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Row } from '../motion';
 import {
   formatDate,
   formatTime,
@@ -14,19 +15,19 @@ const getStatus = ({
   realtimeDeparture: realtime,
 }) => {
   if (displayAs === 'CANCELLED_CALL') {
-    return { text: 'Cancelled', className: 'text-red-700' };
+    return { text: 'Cancelled', className: 'text-stop' };
   }
-  if (!realtime) return { text: 'Scheduled', className: 'text-slate-600' };
+  if (!realtime) return { text: 'Scheduled', className: 'text-soft' };
   const delay = getDelay(booked, realtime);
   return delay > 0
     ? {
         text: `Expected ${formatTime(realtime)} (${delay} min late)`,
-        className: 'text-amber-800',
+        className: 'text-late',
       }
-    : { text: 'On time', className: 'text-green-800' };
+    : { text: 'On time', className: 'text-go' };
 };
 
-const Departure = ({ service, linkBase }) => {
+const Departure = ({ service, linkBase, index }) => {
   const { stationCode } = useParams();
   const detail = service.locationDetail;
   const cancelled = detail.displayAs === 'CANCELLED_CALL';
@@ -38,7 +39,7 @@ const Departure = ({ service, linkBase }) => {
     : `/service/${service.serviceUid}/${date}`;
 
   return (
-    <li>
+    <Row index={index}>
       <Link
         to={to}
         state={{ fromStation: stationCode }}
@@ -46,30 +47,28 @@ const Departure = ({ service, linkBase }) => {
         data-testid="departure"
       >
         <span
-          className={`text-xl font-bold tabular-nums ${
-            cancelled ? 'text-slate-500 line-through' : 'text-blue-900'
+          className={`departure-time ${
+            cancelled ? 'text-soft line-through decoration-2' : ''
           }`}
         >
           {formatTime(detail.gbttBookedDeparture || detail.realtimeDeparture) ||
             '--:--'}
         </span>
         <span className="min-w-0">
-          <span className="block font-bold">{joinPlaces(detail.destination)}</span>
-          <span className={`block text-sm font-semibold ${status.className}`}>
+          <span className="departure-place">{joinPlaces(detail.destination)}</span>
+          <span className={`mt-0.5 block font-semibold ${status.className}`}>
             {status.text}
           </span>
-          <span className="block text-sm text-slate-600">{service.atocName}</span>
+          <span className="departure-operator block text-soft">{service.atocName}</span>
         </span>
-        <span className="text-right text-sm">
-          {!cancelled && (
-            <>
-              <span className="block text-slate-600">Platform</span>
-              <span className="text-lg font-bold">{detail.platform || 'TBC'}</span>
-            </>
-          )}
-        </span>
+        {!cancelled && (
+          <span className="platform">
+            <span>Platform</span>
+            <strong>{detail.platform || 'TBC'}</strong>
+          </span>
+        )}
       </Link>
-    </li>
+    </Row>
   );
 };
 
@@ -87,8 +86,8 @@ export const LaterDepartures = ({ services }) => {
         Nothing leaves in the next hour. These are the next trains.
       </p>
       {[...days].map(([day, trains]) => (
-        <section key={day} className="mt-4">
-          <h2 className="mb-2 text-lg font-bold">
+        <section key={day} className="mt-8">
+          <h2 className="section-title mb-4">
             {day === getUkDate() ? 'Later today' : formatDate(...day.split('-'))}
           </h2>
           <DepartureBoard services={trains} />
@@ -99,9 +98,10 @@ export const LaterDepartures = ({ services }) => {
 };
 
 const DepartureBoard = ({ services, linkBase }) => (
-  <ul className="panel divide-y divide-slate-200 overflow-hidden">
-    {services.map((service) => (
+  <ul className="board">
+    {services.map((service, index) => (
       <Departure
+        index={index}
         key={`${service.serviceUid}-${service.runDate || ''}`}
         service={service}
         linkBase={linkBase}

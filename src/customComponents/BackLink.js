@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getStation } from '../utils/stations';
 
 const BackLink = ({ to, children, onClick }) => (
-  <Link to={to} onClick={onClick} className="text-button mb-2 inline-flex items-center gap-2">
+  <Link to={to} onClick={onClick} className="text-button mb-4 inline-flex items-center gap-2">
     <span aria-hidden="true">←</span>
     {children}
   </Link>

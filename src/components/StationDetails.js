@@ -38,7 +38,7 @@ const LiveBoard = ({ crs }) => {
         <DepartureBoard services={services} />
       )}
       {services.length === 0 && (
-        <p className="panel p-8 text-center text-slate-700">
+        <p className="panel p-8">
           No departures are listed for this station in the next{' '}
           {data.later === false ? 'two days' : 'hour'}.
         </p>
@@ -53,20 +53,20 @@ const StationDetails = () => {
 
   return (
     <main className="page">
-      <div className="page-columns">
-        <div className="min-w-0 flex-1">
-          <h1 className="page-title mb-3">
+      <div className="page-columns lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <h1 className="page-title mb-5">
             {station ? `Departures from ${station.name}` : 'Station not found'}
           </h1>
           {station ? (
             <LiveBoard key={station.crs} crs={station.crs} />
           ) : (
-            <p className="panel p-8 text-slate-700">
+            <p className="panel p-8">
               No UK station has the code “{stationCode}”. Try a search instead.
             </p>
           )}
         </div>
-        <aside className="page-aside">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
           <SearchTrains />
         </aside>
       </div>

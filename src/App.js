@@ -10,18 +10,19 @@ import Navbar from './components/Navbar';
 import { SampleBoard, SampleService } from './components/Sample';
 import ServiceDetails from './components/ServiceDetails';
 import StationDetails from './components/StationDetails';
+import { MotionProvider } from './motion';
 import ErrorComponent from './customComponents/ErrorComponent';
 
 export const routes = [
   {
     path: '/',
     element: (
-      <>
+      <MotionProvider>
         <Navbar />
         <Outlet />
         <Footer />
         <ScrollRestoration />
-      </>
+      </MotionProvider>
     ),
     children: [
       { path: '/', element: <Home /> },

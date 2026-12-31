@@ -3,22 +3,19 @@ module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
-      screens: {
-        'xs': '375px',
-        'sm': '640px',
-        'md': '768px',
-        'lg': '1024px',
-        'xl': '1280px',
+      colors: {
+        // Warning-panel yellow, as on the front of UK trains.
+        signal: '#ffd500',
+        ink: '#14130f',
+        soft: '#55534b',
+        rule: '#d8d6cd',
+        wash: '#f3f2ec',
+        late: '#8a4b00',
+        stop: '#b3261e',
+        go: '#0b6339',
       },
-      spacing: {
-        'safe': 'env(safe-area-inset-bottom)',
-      },
-      minHeight: {
-        'touch': '44px',
-      },
-      fontSize: {
-        'mobile-sm': ['0.75rem', { lineHeight: '1rem' }],
-        'mobile-base': ['0.875rem', { lineHeight: '1.25rem' }],
+      fontFamily: {
+        sans: ['Archivo', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
     },
   },

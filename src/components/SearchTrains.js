@@ -29,8 +29,8 @@ const SearchTrains = () => {
   };
 
   return (
-    <section className="panel p-5 sm:p-6" aria-labelledby="search-title">
-      <h2 id="search-title" className="mb-4 text-lg font-bold">
+    <section className="station-search max-w-xl" aria-labelledby="search-title">
+      <h2 id="search-title" className="mb-3 text-2xl">
         Find a station
       </h2>
       <form onSubmit={handleSubmit}>
@@ -58,7 +58,7 @@ const SearchTrains = () => {
             <li key={option.crs} {...props}>
               <span className="flex min-h-[36px] w-full items-center justify-between gap-4">
                 {option.name}
-                <span className="text-sm text-slate-500">{option.crs}</span>
+                <span className="font-semibold text-soft">{option.crs}</span>
               </span>
             </li>
           )}
@@ -80,13 +80,13 @@ const SearchTrains = () => {
 
       {recentlySelected.length > 0 && (
         <div className="mt-6">
-          <h3 className="mb-2 text-sm font-semibold text-slate-600">Recent</h3>
-          <ul className="flex flex-wrap gap-2">
+          <h3 className="font-semibold">Recent</h3>
+          <ul className="flex flex-wrap gap-x-5">
             {recentlySelected.map((station) => (
               <li key={station.crs}>
                 <Link
                   to={`/search/${station.crs}`}
-                  className="chip"
+                  className="recent-link"
                   onClick={() => dispatch(addRecentStation(station))}
                 >
                   {station.name}

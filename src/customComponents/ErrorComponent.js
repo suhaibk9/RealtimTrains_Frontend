@@ -9,11 +9,11 @@ const ErrorComponent = () => {
     <>
       <Navbar />
       <main className="page">
-        <div className="panel mx-auto max-w-lg p-6 text-center sm:p-10">
+        <div className="max-w-2xl">
           <h1 className="page-title">
             {notFound ? 'Page not found' : 'Something went wrong'}
           </h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-4 text-lg text-soft">
             {notFound
               ? 'There is nothing at this address.'
               : 'The page hit an unexpected error. Reloading may fix it.'}

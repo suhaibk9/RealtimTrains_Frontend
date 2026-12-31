@@ -19,13 +19,13 @@ const RouteMap = ({ stops }) => {
     <MapContainer
       {...view}
       scrollWheelZoom={false}
-      className="h-72 w-full sm:h-96 lg:h-[28rem]"
+      className="h-80 w-full sm:h-[28rem] lg:h-[min(70vh,44rem)]"
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
-      <Polyline positions={positions} color="#1e40af" weight={4} />
+      <Polyline positions={positions} color="#14130f" weight={5} />
       {stops.map((stop, index) => {
         const isEnd = index === 0 || index === stops.length - 1;
         return (
@@ -34,9 +34,9 @@ const RouteMap = ({ stops }) => {
             center={positions[index]}
             radius={isEnd ? 9 : 6}
             pathOptions={{
-              color: '#1e40af',
+              color: '#14130f',
               weight: 3,
-              fillColor: isEnd ? '#1e40af' : '#ffffff',
+              fillColor: isEnd ? '#ffd500' : '#ffffff',
               fillOpacity: 1,
             }}
           >

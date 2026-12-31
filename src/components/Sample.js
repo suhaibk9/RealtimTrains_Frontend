@@ -8,8 +8,8 @@ import { SAMPLE_BOARD, getSampleService } from '../constants/sampleData';
 
 export const SampleBoard = () => (
   <main className="page">
-    <div className="mx-auto max-w-3xl">
-      <h1 className="page-title mb-3">
+    <div className="max-w-5xl">
+      <h1 className="page-title mb-5">
         Departures from {SAMPLE_BOARD.location.name}
       </h1>
       <SampleNotice />
