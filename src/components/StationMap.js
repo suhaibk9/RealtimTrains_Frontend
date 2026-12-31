@@ -126,6 +126,19 @@ const StationMap = ({ onSelect }) => {
       schedule();
     };
 
+    const closest = (pointX, pointY) => {
+      let best = -1;
+      let bestDistance = SNAP;
+      points.forEach(([px, py], index) => {
+        const distance = Math.hypot(px - pointX, py - pointY);
+        if (distance < bestDistance) {
+          best = index;
+          bestDistance = distance;
+        }
+      });
+      return best;
+    };
+
     const handleMove = (event) => {
       if (event.pointerType !== 'mouse') return;
       const box = canvas.getBoundingClientRect();
@@ -138,16 +151,7 @@ const StationMap = ({ onSelect }) => {
       }
       pointerX.set(mouseX);
       pointerY.set(mouseY);
-      let best = -1;
-      let bestDistance = SNAP;
-      points.forEach(([px, py], index) => {
-        const distance = Math.hypot(px - mouseX, py - mouseY);
-        if (distance < bestDistance) {
-          best = index;
-          bestDistance = distance;
-        }
-      });
-      pick(best);
+      pick(closest(mouseX, mouseY));
     };
     const handleLeave = () => {
       pointerX.jump(-999);
@@ -157,8 +161,14 @@ const StationMap = ({ onSelect }) => {
       pick(-1);
       schedule();
     };
-    const handleClick = () => {
-      if (nearest >= 0) selectRef.current(STATIONS[nearest]);
+    const handleClick = (event) => {
+      // A finger never hovers first, so a tap has to find its own station.
+      const box = canvas.getBoundingClientRect();
+      const index =
+        nearest >= 0
+          ? nearest
+          : closest(event.clientX - box.left, event.clientY - box.top);
+      if (index >= 0) selectRef.current(STATIONS[index]);
     };
 
     const observer = new ResizeObserver(resize);

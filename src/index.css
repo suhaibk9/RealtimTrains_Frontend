@@ -8,6 +8,18 @@
 }
 
 @layer base {
+  /* No double-tap zoom on controls, so quick repeated taps all count. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -435,6 +447,10 @@
   box-shadow: none;
 }
 
+.MuiAutocomplete-popper .MuiAutocomplete-listbox {
+  overscroll-behavior: contain;
+}
+
 .MuiAutocomplete-popper .MuiAutocomplete-option.Mui-focused {
   background-color: theme('colors.signal') !important;
 }
@@ -442,6 +458,12 @@
 /* Quiet map tiles, so the route is the loudest thing on the map */
 .route-map .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.9) brightness(1.08);
+}
+
+/* Lets one finger scroll the page past the map. See TouchScroll in RouteMap. */
+.route-map .leaflet-container.leaflet-touch-drag,
+.route-map .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+  touch-action: pan-x pan-y;
 }
 
 .route-map .leaflet-container {
